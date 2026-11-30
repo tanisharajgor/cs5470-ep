@@ -1,0 +1,91 @@
+# C1 on GPU: tensor parallel only (baseline)
+
+| | |
+|---|---|
+| Layout | TP=4 for attention and experts, no EP. Expect NCCL all-reduce in every MoE layer, no all-to-all. |
+| Server flags | `--tensor-parallel-size 4` |
+| Hardware | Perlmutter, 1 node, 4x A100 40GB |
+| MoE tuning | `c1` layout ([setup-gpu.md step 3](setup-gpu.md#3-moe-kernel-tuning-once-per-team-not-per-person)) |
+| Card | `trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/` |
+| Results | `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/` (runner) or `results/gpu/C1/` (original manual run) |
+| Status | First pass done: 9 points (`c1_r0` … `c256_r0`), 1 repeat, on Perlmutter at `/pscratch/sd/a/anishkar/cs5470-project/results/gpu/C1`. No `run_meta.json`. Final runs (3 repeats) not done. |
+
+Next: [C1 on TPU](c1-tpu.md) · [C2 on GPU](c2-gpu.md)
+
+## Before you start
+Do [setup-gpu.md](setup-gpu.md) steps 1–4: env, node allocation, MoE tuning, versions.
+
+## Run
+
+**Option A: runner (one shell)**
+```bash
+python scripts/run_workload.py --config C1 \
+  --dataset-path $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json --dry-run   # check first
+python scripts/run_workload.py --config C1 \
+  --dataset-path $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json             # add --reps 3 for final runs
+```
+It starts the server, warms up, sweeps concurrency 256 → 1, writes `run_meta.json`, and shuts down.
+
+**Option B: by hand (how the original C1 run was made)**
+
+Shell 1, start the server on the compute node (prompt shows `nid00xxxx`):
+```bash
+vllm serve Qwen/Qwen3-30B-A3B --tensor-parallel-size 4 \
+  --max-model-len 4096 --max-num-seqs 256 --no-enable-prefix-caching \
+  --generation-config vllm \
+  --port 8000 > server_c1.log 2>&1 &
+until curl -s localhost:8000/health >/dev/null; do sleep 5; done; echo ready
+
+# sanity check
+curl -s localhost:8000/v1/completions -H 'Content-Type: application/json' \
+  -d '{"model":"Qwen/Qwen3-30B-A3B","prompt":"Hello, my name is","max_tokens":20}'
+```
+
+Shell 2, warm up (discard results), then sweep:
+```bash
+vllm bench serve --model Qwen/Qwen3-30B-A3B --dataset-name sharegpt \
+  --dataset-path $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json \
+  --num-prompts 50 --max-concurrency 16 --ignore-eos
+
+OUT=results/gpu/C1; mkdir -p $OUT
+for C in 1 2 4 8 16 32 64 128 256; do
+  for REP in 0; do   # first pass: 1 rep; final runs: 0 1 2
+    vllm bench serve --backend vllm --model Qwen/Qwen3-30B-A3B --endpoint /v1/completions \
+      --dataset-name sharegpt --dataset-path $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json \
+      --num-prompts 500 --seed 0 --ignore-eos \
+      --request-rate inf --max-concurrency $C \
+      --save-result --save-detailed --result-dir $OUT --result-filename c${C}_r${REP}.json
+  done
+done
+```
+C=1 and C=2 take the longest (~15+ min each). If the sweep doesn't fit in the 4 h interactive limit, run it with `sbatch`, or resume with the runner's `--skip-existing`.
+
+## Profiling (separate run; the profiler adds overhead)
+See [gpu-profiling.md](gpu-profiling.md). Not yet validated on Perlmutter.
+
+## Copy results and analyze (laptop)
+Copy the folder as in [setup-gpu.md step 5](setup-gpu.md#5-copy-results-to-your-laptop). For the original run:
+```bash
+mkdir -p results/gpu
+scp -r anishkar@perlmutter.nersc.gov:/pscratch/sd/a/anishkar/cs5470-project/results/gpu/C1 results/gpu/
+```
+
+Then, in the analysis env ([ccl-bench.md](ccl-bench.md#separate-python-312-environments)):
+```bash
+CARD=trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23.yaml
+
+# original run has no run_meta.json, so pass the layout explicitly
+.venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1 \
+  --config C1 --platform gpu --devices 4 --card $CARD --out build/ccl-C1-gpu
+# runner output: config/platform/devices come from run_meta.json
+# .venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu --card $CARD --out build/ccl-C1-gpu
+
+.venv-analysis/bin/python analysis/preview_ccl.py build/ccl-C1-gpu --out build/ccl-preview-C1-gpu
+.venv-analysis/bin/python analysis/plot_pareto.py build/ccl-C1-gpu --out figures/C1-gpu
+.venv-analysis/bin/python -m http.server 8081 --bind 127.0.0.1 --directory build/ccl-preview-C1-gpu
+```
+Open <http://127.0.0.1:8081>. Expect nine rows; `c16_smoke.json` and `summary.csv` are skipped automatically.
+
+## Notes
+- KV cache (A100-40GB, TP=4): 20.58 GiB/GPU, 898,992 tokens total, 219x max concurrency at 4096 tokens/request.
+- The original run logged `Using default MoE config`, so check whether it was made before the `c1` tuning before treating it as final.

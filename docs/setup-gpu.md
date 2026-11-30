@@ -1,18 +1,14 @@
-**Applicable Settings**
-Workload: ShareGPT
-Devices: 4
-Configuration: C1 (Baseline) - Tensor parallel only, no EP
+# GPU setup (Perlmutter, 4x A100 40GB)
+
+One-time setup and per-session steps shared by every GPU config. After this,
+follow the config doc: [C1](c1-gpu.md) · [C2](c2-gpu.md) · [C3](c3-gpu.md).
+TPU counterpart: [setup-tpu.md](setup-tpu.md).
 
 Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../workloads/sharegpt/README.md)
-TPU counterpart: [run-tpu-workload.md](run-tpu-workload.md)
-
-**Steps to Run a Workload on GPU**
 
 Run all commands from the repo root. Results go to `results/` (gitignored).
 
-## GPU (Perlmutter, 4x A100 40GB)
-
-### 1. One-time setup (login node)
+## 1. One-time setup (login node)
 Don't install anything into the default `nersc-python` env; it's read-only, and pip either fails with `Permission denied` or silently installs to `~/.local`.
 
 **1a. Workspace: our repo and the vLLM source side by side**
@@ -45,7 +41,7 @@ conda activate $PSCRATCH/cs5470-ep
 conda env config vars set WORKSPACE=$WORKSPACE PYTHONNOUSERSITE=1 HF_HOME=$PSCRATCH/huggingface PIP_CACHE_DIR=$PSCRATCH/pip-cache
 # compile caches off $HOME: its filesystem doesn't support file locks (FlashInfer crashes with "OSError: [Errno 524]")
 conda env config vars set XDG_CACHE_HOME=$PSCRATCH/.cache FLASHINFER_WORKSPACE_BASE=$PSCRATCH VLLM_CACHE_ROOT=$PSCRATCH/.cache/vllm
-# use the team's tuned MoE kernels (step 2b)
+# use the team's tuned MoE kernels (step 3)
 conda env config vars set VLLM_TUNED_CONFIG_FOLDER=$WORKSPACE/cs5470-project/configs/moe_tuning
 conda deactivate && conda activate $PSCRATCH/cs5470-ep
 which python                 # must be $PSCRATCH/cs5470-ep/bin/python
@@ -72,7 +68,7 @@ Either way, check:
 ```bash
 python -c "import vllm, torch; print(vllm.__version__, vllm.__file__, torch.__version__, torch.version.cuda)"
 ```
-`vllm.__file__` shows which one is active (`site-packages` = A, `$WORKSPACE/vllm` = B). No `gxx` or `cudatoolkit` module needed for either; the wheels ship their own CUDA libraries. Check in step 3 that the node's driver supports the CUDA version torch prints here.
+`vllm.__file__` shows which one is active (`site-packages` = A, `$WORKSPACE/vllm` = B). No `gxx` or `cudatoolkit` module needed for either; the wheels ship their own CUDA libraries. Check in step 4 that the node's driver supports the CUDA version torch prints here.
 
 **1e. Download the model and dataset**
 ```bash
@@ -90,14 +86,14 @@ module load conda && conda activate $PSCRATCH/cs5470-ep
 cd $WORKSPACE/cs5470-project
 ```
 
-### 2. Allocate a node
+## 2. Allocate a node
 Pin the 40GB A100s so every teammate's GPU runs are on identical hardware:
 ```bash
 salloc -N 1 -C "gpu&hbm40g" --gpus-per-node 4 -q interactive -t 04:00:00 -A m4999
 ```
-After `salloc` lands you on the compute node, re-run the "every new shell" lines. Open a second terminal on the same node for the client (`ssh <nodename>` from a login node; `hostname` on the first shell shows it), as in HW2: shell 1 = server, shell 2 = benchmark client.
+After `salloc` lands you on the compute node, re-run the "every new shell" lines. If you start the server by hand (as in [C1](c1-gpu.md)), open a second terminal on the same node for the client (`ssh <nodename>` from a login node; `hostname` on the first shell shows it), as in HW2: shell 1 = server, shell 2 = benchmark client. `scripts/run_workload.py` needs only one shell.
 
-### 2b. MoE kernel tuning (once per team, not per person)
+## 3. MoE kernel tuning (once per team, not per person)
 vLLM has no tuned fused-MoE config for Qwen3-30B-A3B on A100-40GB and falls back to defaults (`Using default MoE config` in the server log). One person tunes all expert layouts and commits the JSONs; everyone else just `git pull`s.
 
 | Layout | Configs | File |
@@ -112,77 +108,34 @@ git add configs/moe_tuning/*.json && git commit -m "Add tuned MoE configs" && gi
 ```
 Requires the `$WORKSPACE/vllm` clone at the same version as the installed vLLM (v0.33.0). Check: after the JSONs exist, the server log no longer prints `Using default MoE config`. Runs made before tuning are practice runs; redo them.
 
-### 3. Record versions (fill the TBDs in the YAML)
+## 4. Record versions (fill the TBDs in the YAML)
 ```bash
 nvidia-smi | head -4
 python -c "import vllm, torch; print(vllm.__version__, torch.__version__, torch.version.cuda, torch.cuda.nccl.version(), torch.cuda.is_available())"
 ```
 The "CUDA Version" in the `nvidia-smi` header must be ≥ `torch.version.cuda`, and `is_available()` must be `True`. If not, the wheel's CUDA is too new for the node's driver; ask the GPU lead before running anything.
 
-### 4. Start the server
-Run this on the compute node (prompt shows `nid00xxxx`), not a login node: login nodes have GPUs too, so the model loads, but NERSC kills the server there.
+## 5. Copy results to your laptop
+`$PSCRATCH` is purged when files go unused, so copy each finished run folder off soon. From the repo root on your laptop:
 ```bash
-vllm serve Qwen/Qwen3-30B-A3B --tensor-parallel-size 4 \
-  --max-model-len 4096 --max-num-seqs 256 --no-enable-prefix-caching \
-  --generation-config vllm \
-  --port 8000 > server_c1.log 2>&1 &
-until curl -s localhost:8000/health >/dev/null; do sleep 5; done; echo ready
-
-# sanity check
-curl -s localhost:8000/v1/completions -H 'Content-Type: application/json' \
-  -d '{"model":"Qwen/Qwen3-30B-A3B","prompt":"Hello, my name is","max_tokens":20}'
+realpath results/gpu/<run>        # on Perlmutter, prints the absolute path
+mkdir -p results/gpu
+scp -r <user>@perlmutter.nersc.gov:<absolute path> results/gpu/
 ```
-
-### 5. Warm-up (discard results)
-```bash
-vllm bench serve --model Qwen/Qwen3-30B-A3B --dataset-name sharegpt \
-  --dataset-path $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json \
-  --num-prompts 50 --max-concurrency 16 --ignore-eos
-```
-
-### 6. Concurrency sweep
-```bash
-OUT=results/gpu/C1; mkdir -p $OUT
-for C in 1 2 4 8 16 32 64 128 256; do
-  for REP in 0; do   # first pass: 1 rep; final runs: 0 1 2
-    vllm bench serve --backend vllm --model Qwen/Qwen3-30B-A3B --endpoint /v1/completions \
-      --dataset-name sharegpt --dataset-path $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json \
-      --num-prompts 500 --seed 0 --ignore-eos \
-      --request-rate inf --max-concurrency $C \
-      --save-result --save-detailed --result-dir $OUT --result-filename c${C}_r${REP}.json
-  done
-done
-```
-C=1 and C=2 take the longest (~15+ min each). If the sweep doesn't fit in the 4 h interactive limit, run it with `sbatch`.
-
-### 7. Profiling run (separate from the sweep; the profiler adds overhead)
-See [gpu-profiling.md](gpu-profiling.md) for the full vLLM 0.33.0 collection,
-verification, transfer, and upstream-analysis procedure. That GPU procedure is
-documented but has not yet been validated on Perlmutter by this integration.
-
-1. Stop the server and restart it with the profiler on:
-   - older vLLM: `VLLM_TORCH_PROFILER_DIR=$PSCRATCH/traces/gpu_c1 vllm serve ...`
-   - newer vLLM: `--profiler-config` flag (check `vllm serve --help | grep -i profil`)
-2. Short run: same bench command with `--num-prompts 32 --max-concurrency 16 --profile`
-3. In C1, expect NCCL all-reduce kernels in every MoE layer (no all-to-all until C2+).
+Copy the full folder (`run_meta.json`, every `c<C>_r<R>.json`, `logs/`), not terminal summaries. Then follow the "Analyze" section of the config doc and [ccl-bench.md](ccl-bench.md).
 
 ## After the run
-For validated CCL-Bench export, client-measured serving metrics, local dashboard,
-and Pareto plotting, follow [ccl-bench.md](ccl-bench.md) in a separate Python 3.12
-analysis environment. Transfer the full run directory, including `run_meta.json`
-and detailed request arrays; `results/model.json` is only a shortened demo.
-
 1. `python analysis/card_stats.py results/gpu/<run>/c16_r0.json`, then paste the table into workloads/sharegpt/README.md section 3 and fill `input_len` / `output_len` in the YAMLs
-2. Fill the remaining TBDs in the C1 YAMLs (versions, driver, `trace_url`)
+2. Fill the remaining TBDs in the YAMLs (versions, driver, `trace_url`)
 3. Upload traces to shared storage and put the link in `trace_url`
-4. Save the exact commands you ran as `run.sh` in each C1 folder under `trace_collection/`
+4. Save the exact commands you ran as `run.sh` in the config's folder under `trace_collection/`
 5. Commit YAMLs + scripts (results/traces are gitignored)
-6. Note anything you had to change below, so C2–C6 follow the same procedure
+6. Note anything you had to change below, so later configs follow the same procedure
 
 ## Notes / issues encountered
 - **FlashInfer `OSError: [Errno 524]` on server start (Perlmutter):** caches were in `$HOME`, which doesn't support `flock`. Fixed by the cache env vars in step 1c. Fallback: `VLLM_USE_FLASHINFER_SAMPLER=0`.
 - **Server exits right after `Application startup complete`:** it was started on a login node (`login05`). Use `salloc` and run on the compute node.
 - **`Default vLLM sampling parameters have been overridden by the model's generation_config.json`:** Qwen3 ships temperature 0.6 / top_k 20 / top_p 0.95. We pass `--generation-config vllm` so decoding is greedy and identical on GPU and TPU.
 - **KV cache (C1, A100-40GB, TP=4):** 20.58 GiB/GPU, 898,992 tokens total, 219x max concurrency at 4096 tokens/request.
-- **`Using default MoE config. Performance might be sub-optimal!` (A100-40GB, E=128, N=192):** vLLM has no tuned fused-MoE config for this model/GPU. Tune with step 2b before the real runs. tpu-inference doesn't use these files; the TPU lead should check for an equivalent.
+- **`Using default MoE config. Performance might be sub-optimal!` (A100-40GB, E=128, N=192):** vLLM has no tuned fused-MoE config for this model/GPU. Tune with step 3 before the real runs. tpu-inference doesn't use these files; the TPU lead should check for an equivalent.
 - 

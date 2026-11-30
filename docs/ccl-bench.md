@@ -28,7 +28,7 @@ vLLM, or profiler trace is required for serving analysis.
 
 ## Separate Python 3.12 environments
 
-Keep the GPU setup in [run-gpu-workload.md](run-gpu-workload.md); its wheel
+Keep the GPU setup in [setup-gpu.md](setup-gpu.md); its wheel
 dependency is also recorded in `requirements-gpu.txt`. Create a CPU environment
 from this repo root, without installing GPU or CCL-Bench root requirements:
 

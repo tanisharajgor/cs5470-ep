@@ -4,8 +4,9 @@ How expert-parallel (EP) settings affect MoE inference throughput and latency, c
 
 ## Layout
 ```
-docs/run-gpu-workload.md    step-by-step GPU (Perlmutter) setup and run (start here)
-docs/run-tpu-workload.md    step-by-step TPU (Cloud TPU v6e) setup and run
+docs/setup-gpu.md           one-time GPU (Perlmutter) setup, node allocation, MoE tuning (start here)
+docs/setup-tpu.md           TPU (Cloud TPU v6e) VM request, install, copy-off, teardown
+docs/c<N>-<gpu|tpu>.md      one runbook per config and platform (see table below)
 scripts/run_workload.py     one-command run (GPU or TPU): server, warm-up, concurrency sweep, logs
 scripts/tune_moe.sh         tune vLLM's fused-MoE kernels (writes configs/moe_tuning/*.json)
 configs/moe_tuning/         tuned MoE kernel configs, shared by the whole team
@@ -16,6 +17,17 @@ trace_collection/           CCL-Bench workload cards (one YAML per run)
 results/   (gitignored)     results/<platform>/<run>/{run_meta.json, c<C>_r<R>.json, logs/}
 figures/   (gitignored)     generated plots
 ```
+
+## Runbooks
+
+Do the platform setup once, then follow one doc per run. Each doc covers the
+server flags, run command, result folder, status, and CCL-Bench export/plots.
+
+| Config | Layout | GPU (Perlmutter) | TPU (v6e) |
+|---|---|---|---|
+| C1 | TP=4, no EP (baseline) | [c1-gpu.md](docs/c1-gpu.md) | [c1-tpu.md](docs/c1-tpu.md) |
+| C2 | EP=4, DP attention | [c2-gpu.md](docs/c2-gpu.md) | [c2-tpu.md](docs/c2-tpu.md) |
+| C3 | EP=4, TP attention | [c3-gpu.md](docs/c3-gpu.md) | [c3-tpu.md](docs/c3-tpu.md) |
 
 ## Quick start (Perlmutter compute node or TPU VM, env active)
 ```bash

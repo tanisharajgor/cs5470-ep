@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tune vLLM's fused-MoE Triton kernel for Qwen3-30B-A3B on A100-40GB.
 # Writes one JSON per expert layout into configs/moe_tuning/; vLLM picks them up via
-# VLLM_TUNED_CONFIG_FOLDER (set in the conda env, see docs/run-gpu-workload.md step 1c).
+# VLLM_TUNED_CONFIG_FOLDER (set in the conda env, see docs/setup-gpu.md step 1c).
 #
 # Run on a 4-GPU node (salloc -C "gpu&hbm40g"), from anywhere:
 #   bash scripts/tune_moe.sh            # all three layouts

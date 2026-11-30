@@ -21,7 +21,7 @@ salloc -N 1 -C "gpu&hbm40g" --gpus-per-node 4 \
 
 Use the team's valid allocation account if it differs. On the assigned `nid...`
 node, activate the same GPU environment used for the baseline, with its existing
-scratch/cache variables (see [GPU setup](run-gpu-workload.md)). Do not create a
+scratch/cache variables (see [GPU setup](setup-gpu.md)). Do not create a
 new environment or install CPU analysis dependencies into it.
 
 ```bash
