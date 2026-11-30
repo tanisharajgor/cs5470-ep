@@ -10,7 +10,8 @@
 | Results | `results/tpu/C1-sharegpt-qwen3-30b-a3b-4tpu/` |
 | Status | Not recorded here. Update this row when a sweep completes. |
 
-Previous: [C1 on GPU](c1-gpu.md) · Next: [C2 on GPU](c2-gpu.md)
+Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
+Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
 
 ## Before you start
 Do [setup-tpu.md](setup-tpu.md) steps 1–5: VM, tmux, install, code, dataset, model.
@@ -37,7 +38,7 @@ CARD=trace_collection/qwen3-30b-a3b-vllm-tpu-tp4-ep1-sharegpt-v6e-group_23/qwen3
 .venv-analysis/bin/python analysis/preview_ccl.py build/ccl-C1-tpu --out build/ccl-preview-C1-tpu
 .venv-analysis/bin/python -m http.server 8082 --bind 127.0.0.1 --directory build/ccl-preview-C1-tpu
 
-# GPU vs TPU at C1
+# GPU vs TPU at C1 (only once those other exports exist)
 .venv-analysis/bin/python analysis/plot_pareto.py build/ccl-C1-gpu build/ccl-C1-tpu --out figures/C1-gpu-vs-tpu
 ```
 Equal chip count is only a budget assumption; see [ccl-bench.md](ccl-bench.md#pareto-plots) before drawing GPU/TPU conclusions.

@@ -45,7 +45,7 @@ Alternatively, use `uv python install 3.12` and
 On Perlmutter, no GPU allocation is needed to locate existing files:
 
 ```bash
-cd "$PSCRATCH/cs5470-project"
+cd "$PSCRATCH/cs5470-ep"
 ls -lh results/gpu/C1/
 realpath results/gpu/C1
 ```
@@ -55,7 +55,7 @@ absolute path printed above. This example uses the GPU lead's original run:
 
 ```bash
 mkdir -p results/gpu
-scp -r anishkar@perlmutter.nersc.gov:/pscratch/sd/a/anishkar/cs5470-project/results/gpu/C1 \
+scp -r anishkar@perlmutter.nersc.gov:/pscratch/sd/a/anishkar/cs5470-ep/results/gpu/C1 \
   results/gpu/
 ```
 

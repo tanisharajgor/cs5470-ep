@@ -25,7 +25,7 @@ scratch/cache variables (see [GPU setup](setup-gpu.md)). Do not create a
 new environment or install CPU analysis dependencies into it.
 
 ```bash
-cd "$PSCRATCH/cs5470-project"
+cd "$WORKSPACE/cs5470-ep"
 which python
 python -c 'import vllm; print(vllm.__version__)'
 nvidia-smi

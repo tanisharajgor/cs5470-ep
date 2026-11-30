@@ -10,7 +10,8 @@
 | Results | `results/tpu/C3-sharegpt-qwen3-30b-a3b-4tpu/` |
 | Status | Not run. It's unverified whether tpu-inference supports `--enable-expert-parallel` for Qwen3-MoE. |
 
-Previous: [C3 on GPU](c3-gpu.md)
+Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
+Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
 
 ## Before you start
 - Do [setup-tpu.md](setup-tpu.md) steps 1–5.
@@ -34,7 +35,7 @@ CARD=trace_collection/qwen3-30b-a3b-vllm-tpu-tp4-ep1-sharegpt-v6e-group_23/qwen3
 .venv-analysis/bin/python analysis/preview_ccl.py build/ccl-C3-tpu --out build/ccl-preview-C3-tpu
 .venv-analysis/bin/python -m http.server 8086 --bind 127.0.0.1 --directory build/ccl-preview-C3-tpu
 
-# all three TPU configs
+# all three TPU configs (only once those other exports exist)
 .venv-analysis/bin/python analysis/plot_pareto.py build/ccl-C1-tpu build/ccl-C2-tpu build/ccl-C3-tpu --out figures/tpu-C1-C2-C3
 ```
 

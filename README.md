@@ -20,7 +20,7 @@ figures/   (gitignored)     generated plots
 
 ## Runbooks
 
-Do the platform setup once, then follow one doc per run. Each doc covers the
+Do the platform setup once, then follow one doc per run. The configs don't depend on each other; run them in any order. Each doc covers the
 server flags, run command, result folder, status, and CCL-Bench export/plots.
 
 | Config | Layout | GPU (Perlmutter) | TPU (v6e) |

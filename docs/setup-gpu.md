@@ -1,7 +1,7 @@
 # GPU setup (Perlmutter, 4x A100 40GB)
 
 One-time setup and per-session steps shared by every GPU config. After this,
-follow the config doc: [C1](c1-gpu.md) · [C2](c2-gpu.md) · [C3](c3-gpu.md).
+follow any config doc, in any order: [C1](c1-gpu.md) · [C2](c2-gpu.md) · [C3](c3-gpu.md).
 TPU counterpart: [setup-tpu.md](setup-tpu.md).
 
 Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../workloads/sharegpt/README.md)
@@ -14,16 +14,16 @@ Don't install anything into the default `nersc-python` env; it's read-only, and 
 **1a. Workspace: our repo and the vLLM source side by side**
 ```
 $WORKSPACE/              # any folder you like, e.g. ~/cs5470
-├── cs5470-project/   # this repo
+├── cs5470-ep/        # this repo
 └── vllm/             # vLLM source at the pinned version (v0.33.0)
 ```
 ```bash
 export WORKSPACE=~/cs5470   # <- change to your own folder
 mkdir -p $WORKSPACE && cd $WORKSPACE
-git clone https://github.com/tanisharajgor/cs5470-project.git
+git clone https://github.com/tanisharajgor/cs5470-ep.git
 git clone https://github.com/vllm-project/vllm.git
 cd vllm && git checkout v0.33.0 && cd ..
-ls   # cs5470-project  vllm
+ls   # cs5470-ep  vllm
 ```
 
 **1b. Check for leftovers in `~/.local`** (these override packages in your env)
@@ -42,7 +42,7 @@ conda env config vars set WORKSPACE=$WORKSPACE PYTHONNOUSERSITE=1 HF_HOME=$PSCRA
 # compile caches off $HOME: its filesystem doesn't support file locks (FlashInfer crashes with "OSError: [Errno 524]")
 conda env config vars set XDG_CACHE_HOME=$PSCRATCH/.cache FLASHINFER_WORKSPACE_BASE=$PSCRATCH VLLM_CACHE_ROOT=$PSCRATCH/.cache/vllm
 # use the team's tuned MoE kernels (step 3)
-conda env config vars set VLLM_TUNED_CONFIG_FOLDER=$WORKSPACE/cs5470-project/configs/moe_tuning
+conda env config vars set VLLM_TUNED_CONFIG_FOLDER=$WORKSPACE/cs5470-ep/configs/moe_tuning
 conda deactivate && conda activate $PSCRATCH/cs5470-ep
 which python                 # must be $PSCRATCH/cs5470-ep/bin/python
 ```
@@ -61,7 +61,7 @@ Option B, editable install from `../vllm` (only if you need to patch vLLM, e.g. 
 python -m pip install --upgrade pip
 cd $WORKSPACE/vllm
 VLLM_USE_PRECOMPILED=1 python -m pip install -e .
-cd ../cs5470-project
+cd ../cs5470-ep
 ```
 
 Either way, check:
@@ -77,13 +77,13 @@ huggingface-cli download Qwen/Qwen3-30B-A3B   # not gated, no `hf auth login` ne
 mkdir -p $PSCRATCH/data && cd $PSCRATCH/data
 wget https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/main/ShareGPT_V3_unfiltered_cleaned_split.json
 sha256sum ShareGPT_V3_unfiltered_cleaned_split.json   # record in workloads/sharegpt/README.md
-cd $WORKSPACE/cs5470-project
+cd $WORKSPACE/cs5470-ep
 ```
 
 **Every new shell:**
 ```bash
 module load conda && conda activate $PSCRATCH/cs5470-ep
-cd $WORKSPACE/cs5470-project
+cd $WORKSPACE/cs5470-ep
 ```
 
 ## 2. Allocate a node

@@ -10,7 +10,8 @@
 | Results | `results/gpu/C2-sharegpt-qwen3-30b-a3b-4gpu/` |
 | Status | Not run |
 
-Previous: [C1 on TPU](c1-tpu.md) · Next: [C2 on TPU](c2-tpu.md)
+Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
+Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
 
 ## Before you start
 - Do [setup-gpu.md](setup-gpu.md) steps 1–4.
@@ -34,7 +35,7 @@ CARD=trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_2
 .venv-analysis/bin/python analysis/preview_ccl.py build/ccl-C2-gpu --out build/ccl-preview-C2-gpu
 .venv-analysis/bin/python -m http.server 8083 --bind 127.0.0.1 --directory build/ccl-preview-C2-gpu
 
-# C1 vs C2 on GPU
+# C1 vs C2 on GPU (only once those other exports exist)
 .venv-analysis/bin/python analysis/plot_pareto.py build/ccl-C1-gpu build/ccl-C2-gpu --out figures/gpu-C1-C2
 ```
 The C1 card's folder name says `tp4-ep1`. That's fine for local analysis, but make a proper C2 card before submitting upstream.

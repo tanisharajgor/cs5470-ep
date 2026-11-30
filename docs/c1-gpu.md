@@ -8,9 +8,10 @@
 | MoE tuning | `c1` layout ([setup-gpu.md step 3](setup-gpu.md#3-moe-kernel-tuning-once-per-team-not-per-person)) |
 | Card | `trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/` |
 | Results | `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/` (runner) or `results/gpu/C1/` (original manual run) |
-| Status | First pass done: 9 points (`c1_r0` … `c256_r0`), 1 repeat, on Perlmutter at `/pscratch/sd/a/anishkar/cs5470-project/results/gpu/C1`. No `run_meta.json`. Final runs (3 repeats) not done. |
+| Status | First pass done: 9 points (`c1_r0` … `c256_r0`), 1 repeat, on Perlmutter at `/pscratch/sd/a/anishkar/cs5470-ep/results/gpu/C1`. No `run_meta.json`. Final runs (3 repeats) not done. |
 
-Next: [C1 on TPU](c1-tpu.md) · [C2 on GPU](c2-gpu.md)
+Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
+Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
 
 ## Before you start
 Do [setup-gpu.md](setup-gpu.md) steps 1–4: env, node allocation, MoE tuning, versions.
@@ -67,7 +68,7 @@ See [gpu-profiling.md](gpu-profiling.md). Not yet validated on Perlmutter.
 Copy the folder as in [setup-gpu.md step 5](setup-gpu.md#5-copy-results-to-your-laptop). For the original run:
 ```bash
 mkdir -p results/gpu
-scp -r anishkar@perlmutter.nersc.gov:/pscratch/sd/a/anishkar/cs5470-project/results/gpu/C1 results/gpu/
+scp -r anishkar@perlmutter.nersc.gov:/pscratch/sd/a/anishkar/cs5470-ep/results/gpu/C1 results/gpu/
 ```
 
 Then, in the analysis env ([ccl-bench.md](ccl-bench.md#separate-python-312-environments)):

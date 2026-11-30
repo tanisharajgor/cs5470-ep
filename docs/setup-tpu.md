@@ -1,7 +1,7 @@
 # TPU setup (Cloud TPU v6e, 4 chips)
 
 VM request, install, and teardown shared by every TPU config. After step 5,
-follow the config doc: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md).
+follow any config doc, in any order: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md).
 GPU counterpart: [setup-gpu.md](setup-gpu.md).
 
 Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../workloads/sharegpt/README.md)
@@ -66,19 +66,19 @@ If `vllm-tpu` fails to install, check the [tpu-inference README](https://github.
 
 ## 5. Get the code, dataset and model (VM)
 ```bash
-git clone https://github.com/tanisharajgor/cs5470-project.git && cd cs5470-project
+git clone https://github.com/tanisharajgor/cs5470-ep.git && cd cs5470-ep
 mkdir -p ~/data && wget -P ~/data https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/main/ShareGPT_V3_unfiltered_cleaned_split.json
 hf download Qwen/Qwen3-30B-A3B                   # ~57 GB into ~/.cache/huggingface
 ```
 
-Now run the sweep from the config doc: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md).
+Now run the sweep from any config doc: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md).
 
 Time budget for a 4 h VM: ~15 min install + downloads, up to ~40 min first server start, ~20-30 min for concurrency 256 to 16. Plan on one config per VM. Running out of time? Re-run the same command with `--skip-existing` on a new VM to fill in only the missing points.
 
 ## 6. Copy results off (laptop, before the VM expires)
 ```bash
 cd <path to your local clone of this repo>
-gcloud compute scp --recurse --zone=us-east5-a <netid>-v6e:~/cs5470-project/results/tpu ./results/
+gcloud compute scp --recurse --zone=us-east5-a <netid>-v6e:~/cs5470-ep/results/tpu ./results/
 ```
 
 ## 7. Delete the VM (laptop)
