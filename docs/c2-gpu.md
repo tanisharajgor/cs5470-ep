@@ -15,7 +15,7 @@ Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md
 
 ## Before you start
 - Do [setup-gpu.md](setup-gpu.md) steps 1–4.
-- Check that `configs/moe_tuning/` has the `ep4` JSON (`E=32,N=768,...`). If it doesn't, run `bash scripts/tune_moe.sh ep4` (~1–2 h) and commit it, or the run is a practice run.
+- Check that `configs/moe_tuning/` has the `ep4` JSON (`E=32,N=768,...`). If it doesn't, run `bash scripts/tune_moe.sh ep4` (~20 min) and commit it, or the run is a practice run.
 
 ## Run (compute node)
 ```bash
