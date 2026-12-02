@@ -8,7 +8,7 @@
 | MoE tuning | `ep4` layout, the same file as C2/C3 (already tuned) |
 | Card | Reuse the C1 GPU card; the exporter sets TP=4, 2 replicas, EP=4 and 4 GPUs per node |
 | Results | `results/gpu/C5-sharegpt-qwen3-30b-a3b-8gpu/` |
-| Status | Not run. The proxy is tested locally against fake replicas; the 2-node launch is untested on Perlmutter. |
+| Status | In progress (2026-12-02): queued after C4 in the same 2-node session. The proxy is tested locally against fake replicas. |
 
 Each config is independent: run C1–C5 in any order, on separate sessions or VMs.
 Other runbooks: [C1 GPU](c1-gpu.md) · [C2 GPU](c2-gpu.md) · [C3 GPU](c3-gpu.md) · [C4 GPU](c4-gpu.md)
@@ -48,4 +48,3 @@ CARD=trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_2
 
 ## Notes
 - Each replica has `--max-num-seqs 256`, so C5 can hold 512 requests in total, the same as C4.
-- 

@@ -2,11 +2,15 @@
 
 ## Handoff status and scope
 
-The serving-results integration supports the current single-node C1/C2/C3 vLLM
-layouts. Local checks cover complete benchmark export, CCL-Bench data generation,
-dashboard rendering, and Pareto plots. The original C1 sweep consists of nine
-points (`c1_r0.json` through `c256_r0.json`), with one repeat each. Its files are
-local artifacts and are not committed.
+The serving-results integration supports C1–C3 (one node) and the 2-node GPU
+layouts C4/C5. Local checks cover complete benchmark export, CCL-Bench data
+generation, dashboard rendering, and Pareto plots. Sweep results are committed
+under `results/gpu/`: C1 in `results/gpu/C1/` (nine points, one repeat, no
+`run_meta.json`), C2/C3 in `results/gpu/C<N>-sharegpt-qwen3-30b-a3b-4gpu/`.
+
+Validation on 2026-12-01: the real C1, C2 and C3 sweeps (27 points) passed strict
+export, built one dashboard each, and plotted together
+(`figures/gpu-C1-C2-C3/pareto.png`); 15 local tests passed.
 
 Validation on 2026-11-13: all 13 local regression tests passed; the full original
 C1 files passed strict export, generated all 54 dashboard values (9 rows × 6
@@ -41,28 +45,12 @@ python3.12 -m venv .venv-analysis
 Alternatively, use `uv python install 3.12` and
 `uv venv --python 3.12 --seed .venv-analysis`. `.python-version` records the version.
 
-## Retrieve the original C1 results
+## Export the committed C1 results
 
-On Perlmutter, no GPU allocation is needed to locate existing files:
-
-```bash
-cd "$PSCRATCH/cs5470-ep"
-ls -lh results/gpu/C1/
-realpath results/gpu/C1
-```
-
-On the laptop/analysis host, from this repository root, set the account and
-absolute path printed above. This example uses the GPU lead's original run:
-
-```bash
-mkdir -p results/gpu
-scp -r anishkar@perlmutter.nersc.gov:/pscratch/sd/a/anishkar/cs5470-ep/results/gpu/C1 \
-  results/gpu/
-```
-
-Use your own account/path for another run. Copy the full JSON files rather than
-terminal summaries or shortened excerpts. The old C1 folder has no
-`run_meta.json`, so supply explicit layout flags:
+The C1 sweep is committed in `results/gpu/C1/` (`git pull` gets it). For a new
+run that isn't committed yet, copy its full folder from Perlmutter as in
+[setup-gpu.md step 5](setup-gpu.md#5-copy-results-to-your-laptop). The C1 folder
+has no `run_meta.json`, so supply explicit layout flags:
 
 ```bash
 .venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1 \

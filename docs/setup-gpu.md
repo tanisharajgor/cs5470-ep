@@ -1,12 +1,12 @@
 # GPU setup (Perlmutter, 4x A100 40GB)
 
 One-time setup and per-session steps shared by every GPU config. After this,
-follow any config doc, in any order: [C1](c1-gpu.md) · [C2](c2-gpu.md) · [C3](c3-gpu.md).
+follow any config doc, in any order: [C1](c1-gpu.md) · [C2](c2-gpu.md) · [C3](c3-gpu.md) · [C4](c4-gpu.md) · [C5](c5-gpu.md).
 TPU counterpart: [setup-tpu.md](setup-tpu.md).
 
 Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../workloads/sharegpt/README.md)
 
-Run all commands from the repo root. Results go to `results/` (gitignored).
+Run all commands from the repo root. Results go to `results/<platform>/<run>/`; the sweep JSONs are committed, logs are not (see `.gitignore`).
 
 ## 1. One-time setup (login node)
 Don't install anything into the default `nersc-python` env; it's read-only, and pip either fails with `Permission denied` or silently installs to `~/.local`.
@@ -46,7 +46,7 @@ conda env config vars set VLLM_TUNED_CONFIG_FOLDER=$WORKSPACE/cs5470-ep/configs/
 conda deactivate && conda activate $PSCRATCH/cs5470-ep
 which python                 # must be $PSCRATCH/cs5470-ep/bin/python
 ```
-If `conda create` errors (e.g. ends with `Example: CONDA_NO_PLUGINS=true conda install <package>`), retry with `CONDA_NO_PLUGINS=true conda create ...`. If `which python` doesn't point into the env, don't continue: ask in the group chat.
+`conda create` takes several minutes on a login node; that's normal (don't `salloc` for it). If it hangs, Ctrl+C, `rm -rf $PSCRATCH/cs5470-ep`, and retry with one channel: `conda create -y --prefix $PSCRATCH/cs5470-ep --override-channels -c conda-forge python=3.12`. Don't use `CONDA_NO_PLUGINS=true` on its own: it disables the libmamba solver NERSC's conda is set to and fails with `non-default solver backend (libmamba) but it was not recognized` (add `--solver=classic` if you need it). If `which python` doesn't point into the env, don't continue: ask in the group chat.
 
 **1d. Install vLLM** (pick one)
 
@@ -72,7 +72,7 @@ python -c "import vllm, torch; print(vllm.__version__, vllm.__file__, torch.__ve
 
 **1e. Download the model and dataset**
 ```bash
-huggingface-cli download Qwen/Qwen3-30B-A3B   # not gated, no `hf auth login` needed; lands in $HF_HOME
+hf download Qwen/Qwen3-30B-A3B   # ~57 GB, not gated; lands in $HF_HOME (`huggingface-cli` was renamed `hf`)
 
 mkdir -p $PSCRATCH/data && cd $PSCRATCH/data
 wget https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/main/ShareGPT_V3_unfiltered_cleaned_split.json
@@ -89,8 +89,11 @@ cd $WORKSPACE/cs5470-ep
 ## 2. Allocate a node
 Pin the 40GB A100s so every teammate's GPU runs are on identical hardware:
 ```bash
+tmux new -s run      # first, on the login node: the allocation lives as long as this shell
 salloc -N 1 -C "gpu&hbm40g" --gpus-per-node 4 -q interactive -t 04:00:00 -A m4999
 ```
+Start tmux **before** `salloc`: if the shell that ran `salloc` disconnects, Slurm releases the node and kills the run. Detach with Ctrl+B then D; reattach with `ssh <that login node>` and `tmux attach -t run`. Start long runs with `nohup python -u ... > run.log 2>&1 &` so they also survive the shell. C4/C5 need `-N 2`. Ask for only the time you need (`-t 01:30:00` for one sweep); NERSC charges for the whole allocation.
+
 After `salloc` lands you on the compute node, re-run the "every new shell" lines. If you start the server by hand (as in [C1](c1-gpu.md)), open a second terminal on the same node for the client (`ssh <nodename>` from a login node; `hostname` on the first shell shows it), as in HW2: shell 1 = server, shell 2 = benchmark client. `scripts/run_workload.py` needs only one shell.
 
 ## 3. MoE kernel tuning (once per team, not per person)
@@ -129,7 +132,7 @@ Copy the full folder (`run_meta.json`, every `c<C>_r<R>.json`, `logs/`), not ter
 2. Fill the remaining TBDs in the YAMLs (versions, driver, `trace_url`)
 3. Upload traces to shared storage and put the link in `trace_url`
 4. Save the exact commands you ran as `run.sh` in the config's folder under `trace_collection/`
-5. Commit YAMLs + scripts (results/traces are gitignored)
+5. Commit YAMLs, scripts, the sweep JSONs and any new tuning JSON. Use `git add <paths>`, then check `git status` before committing; profiler traces stay out of git
 6. Note anything you had to change below, so later configs follow the same procedure
 
 ## Notes / issues encountered
@@ -138,4 +141,8 @@ Copy the full folder (`run_meta.json`, every `c<C>_r<R>.json`, `logs/`), not ter
 - **`Default vLLM sampling parameters have been overridden by the model's generation_config.json`:** Qwen3 ships temperature 0.6 / top_k 20 / top_p 0.95. We pass `--generation-config vllm` so decoding is greedy and identical on GPU and TPU.
 - **KV cache (C1, A100-40GB, TP=4):** 20.58 GiB/GPU, 898,992 tokens total, 219x max concurrency at 4096 tokens/request.
 - **`Using default MoE config. Performance might be sub-optimal!` (A100-40GB, E=128, N=192):** vLLM has no tuned fused-MoE config for this model/GPU. Tune with step 3 before the real runs. tpu-inference doesn't use these files; the TPU lead should check for an equivalent.
-- 
+- **MoE tuning time (2026-12-01):** `ep4` with 4 batch sizes took 20 min. vLLM's full 18-size default ran ~50 min per round of 4 sizes and saves only at the end, so an interrupted run loses everything; `tune_moe.sh` now defaults to the 4 sizes.
+- **Lost allocations:** twice a login node went down or a non-tmux shell disconnected, and Slurm ended the `salloc` with it. Finished sweep points are saved per file; rerun with `--skip-existing`. Use tmux + `nohup` (step 2).
+- **Empty `nohup` log:** Python buffers output written to a file; use `python -u`, or read `results/<platform>/<run>/logs/driver.log`, which updates live.
+- **`sbatch` jobs** on the `regular` QOS sat at `PD (Priority)` with no start estimate for hours; interactive `salloc` was granted within seconds.
+- **`git add .` on Perlmutter** once staged run logs and deletions of files missing from that checkout. Add paths explicitly and read `git status` first.
