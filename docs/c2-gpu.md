@@ -11,7 +11,7 @@
 | Status | Not run |
 
 Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
-Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
+Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md) · [C4 GPU](c4-gpu.md)
 
 ## Before you start
 - Do [setup-gpu.md](setup-gpu.md) steps 1–4.

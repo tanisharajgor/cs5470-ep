@@ -15,7 +15,7 @@ from export_ccl import export
 from plot_pareto import plot
 from preview_ccl import build_preview
 from serving_metrics import measure, median_points, metric_cal, pareto_front
-from run_workload import bench_cmd, parse_args
+from run_workload import bench_cmd, c4_worker_cmd, parse_args, server_cmd
 from unittest.mock import patch
 
 CARD = next((ROOT / "trace_collection").glob("*gpu*/*.yaml"))
@@ -182,6 +182,20 @@ class RunnerTest(unittest.TestCase):
         self.assertIn("--save-detailed", cmd)
         self.assertIn("--save-result", cmd)
         self.assertEqual(cmd[cmd.index("--max-concurrency") + 1], "16")
+
+    def test_c4_multi_node_commands(self):
+        with patch.object(sys, "argv", ["run_workload.py", "--config", "C4"]):
+            args = parse_args()
+        self.assertEqual(args.devices, 8)
+        head = server_cmd(args, node_rank=0, master_addr="10.0.0.1")
+        worker = c4_worker_cmd(args, "nid002", "10.0.0.2", "10.0.0.1")
+        self.assertEqual(head[head.index("--tensor-parallel-size") + 1], "8")
+        self.assertIn("--enable-expert-parallel", head)
+        self.assertIn("--distributed-executor-backend", head)
+        self.assertIn("mp", head)
+        self.assertIn("--node-rank", worker)
+        self.assertIn("--headless", worker)
+        self.assertIn("--nodelist=nid002", worker)
 
 
 if __name__ == "__main__":

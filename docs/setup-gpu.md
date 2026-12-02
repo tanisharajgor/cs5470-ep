@@ -1,7 +1,7 @@
 # GPU setup (Perlmutter, 4x A100 40GB)
 
 One-time setup and per-session steps shared by every GPU config. After this,
-follow any config doc, in any order: [C1](c1-gpu.md) · [C2](c2-gpu.md) · [C3](c3-gpu.md).
+follow any config doc, in any order: [C1](c1-gpu.md) · [C2](c2-gpu.md) · [C3](c3-gpu.md) · [C4](c4-gpu.md).
 TPU counterpart: [setup-tpu.md](setup-tpu.md).
 
 Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../workloads/sharegpt/README.md)
