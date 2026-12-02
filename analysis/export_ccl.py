@@ -13,6 +13,18 @@ import yaml
 from serving_metrics import METRIC_INFO, measure, number
 
 
+# Parallel layout per config (scripts/run_workload.py), as CCL-Bench plan fields for d devices.
+# dp_replicate counts attention/model replicas; C5's two replicas are independent servers,
+# so its EP group stays 4 while C4's single server spans all 8 GPUs.
+LAYOUTS = {
+    "C1": lambda d: dict(tp=d, dp_replicate=1, ep=1, per_node=d),
+    "C2": lambda d: dict(tp=1, dp_replicate=d, ep=d, per_node=d),
+    "C3": lambda d: dict(tp=d, dp_replicate=1, ep=d, per_node=d),
+    "C4": lambda d: dict(tp=4, dp_replicate=d // 4, ep=d, per_node=4),
+    "C5": lambda d: dict(tp=4, dp_replicate=d // 4, ep=4, per_node=4),
+}
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
 
@@ -38,9 +50,11 @@ def export(source, out, card_path, *, demo=False, config=None, platform=None, de
         raise ValueError("no c<C>_r<R>.json benchmark files found")
     args = meta.get("args", {})
     config, platform, devices = config or args.get("config"), platform or args.get("platform"), devices or args.get("devices")
-    if config not in ("C1", "C2", "C3") or platform not in ("gpu", "tpu"):
-        raise ValueError("supply --config C1/C2/C3 and --platform gpu/tpu (or run_meta.json)")
+    if config not in LAYOUTS or platform not in ("gpu", "tpu"):
+        raise ValueError(f"supply --config {'/'.join(LAYOUTS)} and --platform gpu/tpu (or run_meta.json)")
     number(devices, "devices", positive=True, integer=True)
+    if config in ("C4", "C5") and devices != 8:
+        raise ValueError(f"{config} is defined for 8 devices (2 nodes x 4), got {devices}")
     # Overrides that change topology require a new explicit layout/card, rather
     # than silently claiming that a C1/C2/C3 default was used.
     extra = args.get("extra_server_args", "")
@@ -85,13 +99,13 @@ def export(source, out, card_path, *, demo=False, config=None, platform=None, de
                                     output_len=sum(data["output_lens"][i] for i in good) / len(good))
         if args.get("workload"):
             workload["data"]["dataset"] = args["workload"]
+        layout = LAYOUTS[config](devices)
         workload["hardware"]["xpu_spec"].update(type=platform.upper(), total_count=devices,
-                                                   count_per_node=devices)
+                                                   count_per_node=layout.pop("per_node"))
         if platform.upper() != card["workload"]["hardware"]["xpu_spec"]["type"].upper():
             raise ValueError("card hardware type does not match platform")
         plan = point_card["Model-executor"]["model_plan_parallelization"]
-        plan.update(tp=1 if config == "C2" else devices, dp_replicate=devices if config == "C2" else 1,
-                    dp_shard=1, pp=1, cp=1, ep=1 if config == "C1" else devices)
+        plan.update(dp_shard=1, pp=1, cp=1, **layout)
         point_card["metric_source"] = {"traces": ["vllm_bench_serve"], "metrics_specific_trace": list(METRIC_INFO)}
         point_card["serving_benchmark"] = {"config": config, "max_concurrency": c, "repeat": rep, "demo": demo}
         manifest = {"schema_version": 1, "source": str(file), "sha256": hashlib.sha256(raw).hexdigest(),
@@ -99,7 +113,9 @@ def export(source, out, card_path, *, demo=False, config=None, platform=None, de
                     "concurrency": c, "repeat": rep, "model": model, "validation": validation,
                     "metrics": metrics, "run_metadata": meta,
                     "comparison": {"model": model, "dataset": workload["data"].get("dataset"),
-                                   "phase": args.get("workload", workload["model"]["phase"]),
+                                   # runner workload (sharegpt/prefill/decode); runs without run_meta.json
+                                   # fall back to the card's dataset so old and new ShareGPT sweeps compare
+                                   "phase": args.get("workload") or workload["data"].get("dataset"),
                                    "precision": workload["model"].get("precision"),
                                    "devices": devices, "num_prompts": data.get("num_prompts", data["completed"] + data.get("failed", 0)),
                                    "request_rate": data.get("request_rate"),

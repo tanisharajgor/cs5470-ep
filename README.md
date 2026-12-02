@@ -28,6 +28,9 @@ server flags, run command, result folder, status, and CCL-Bench export/plots.
 | C1 | TP=4, no EP (baseline) | [c1-gpu.md](docs/c1-gpu.md) | [c1-tpu.md](docs/c1-tpu.md) |
 | C2 | EP=4, DP attention | [c2-gpu.md](docs/c2-gpu.md) | [c2-tpu.md](docs/c2-tpu.md) |
 | C3 | EP=4, TP attention | [c3-gpu.md](docs/c3-gpu.md) | [c3-tpu.md](docs/c3-tpu.md) |
+| C4 | EP=8 over 2 nodes (TP4 × DP2) | [c4-gpu.md](docs/c4-gpu.md) | not yet |
+| C5 | Two C3 replicas + proxy | [c5-gpu.md](docs/c5-gpu.md) | not yet |
+| C6 | Best of C4/C5 + other all-to-all backend or `--enable-dbo` | after C4/C5 | not yet |
 
 ## Quick start (Perlmutter compute node or TPU VM, env active)
 ```bash
@@ -46,7 +49,7 @@ commands. GPU dependencies remain separate in `requirements-gpu.txt`.
 
 For separate GPU trace collection and follow-up analysis, use
 [docs/gpu-profiling.md](docs/gpu-profiling.md). Serving integration supports
-C1–C3; GPU profiling and C4–C6/multi-node support remain follow-up work.
+C1–C5 (C4/C5 on GPU, 2 nodes); GPU profiling, C6, and TPU C4/C5 remain follow-up work.
 
 `results/model.json` is an explicitly labelled **demo with shortened request
 arrays**. It requires `--demo` export and is excluded from Pareto analysis.

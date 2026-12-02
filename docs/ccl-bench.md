@@ -17,7 +17,8 @@ by local fixtures; they have not been validated here against real C2/C3 runs.
 The separate [GPU profiling runbook](gpu-profiling.md) documents how to collect
 traces and try compatible upstream metric tools. **GPU trace collection has not
 been run or validated on Perlmutter as part of this integration.** Trace-derived
-metrics are not registered by the serving preview. C4–C6/multi-node layouts and
+metrics are not registered by the serving preview. The exporter also accepts the
+2-node GPU layouts C4 (TP4 × DP2, EP8) and C5 (two TP4/EP4 replicas); C6 and
 custom topology overrides require further implementation. Expert histograms,
 padding overhead, and per-layer dispatch/combine require additional evidence or
 instrumentation; the current exporter does not generate them.

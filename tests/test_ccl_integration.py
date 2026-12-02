@@ -15,7 +15,7 @@ from export_ccl import export
 from plot_pareto import plot
 from preview_ccl import build_preview
 from serving_metrics import measure, median_points, metric_cal, pareto_front
-from run_workload import bench_cmd, parse_args
+from run_workload import bench_cmd, parse_args, server_plan
 from unittest.mock import patch
 
 CARD = next((ROOT / "trace_collection").glob("*gpu*/*.yaml"))
@@ -125,6 +125,19 @@ class ExportTest(unittest.TestCase):
             self.assertEqual(plan["tp"], 1 if config == "C2" else 4)
             self.assertEqual(plan["dp_replicate"], 4 if config == "C2" else 1)
 
+    def test_c4_c5_layouts(self):
+        import yaml
+        for config, ep in (("C4", 8), ("C5", 4)):
+            out = self.root / config
+            rows = export(self.source, out, CARD, config=config, devices=8)
+            card = yaml.safe_load((out / rows[0]["artifact"] / "workload.yaml").read_text())
+            plan = card["Model-executor"]["model_plan_parallelization"]
+            self.assertEqual((plan["tp"], plan["dp_replicate"], plan["ep"]), (4, 2, ep))
+            xpu = card["workload"]["hardware"]["xpu_spec"]
+            self.assertEqual((xpu["total_count"], xpu["count_per_node"]), (8, 4))
+        with self.assertRaises(ValueError):
+            export(self.source, self.root / "bad", CARD, config="C4")  # run_meta says 4 devices
+
     def test_atomic_validation_and_filename_mismatch(self):
         (self.source / "c4_r0.json").write_text(json.dumps(benchmark()))
         with self.assertRaises(ValueError):
@@ -182,6 +195,34 @@ class RunnerTest(unittest.TestCase):
         self.assertIn("--save-detailed", cmd)
         self.assertIn("--save-result", cmd)
         self.assertEqual(cmd[cmd.index("--max-concurrency") + 1], "16")
+
+    def test_multi_node_plans(self):
+        with patch.object(sys, "argv", ["run_workload.py", "--config", "C4", "--dry-run"]):
+            args = parse_args()
+        self.assertEqual(args.devices, 8)
+        plan, urls = server_plan(args, ["nidA", "nidB"])
+        (head_node, _, head), (worker_node, _, worker) = plan
+        self.assertEqual((head_node, worker_node), (None, "nidB"))
+        for flags in (["--tensor-parallel-size", "4"], ["--data-parallel-size", "2"], ["--enable-expert-parallel"]):
+            self.assertTrue(all(any(c[i:i + len(flags)] == flags for i in range(len(c))) for c in (head, worker)))
+        self.assertIn("--headless", worker)
+        self.assertNotIn("--headless", head)
+        self.assertEqual(worker[worker.index("--data-parallel-start-rank") + 1], "1")
+        self.assertEqual(urls, ["http://localhost:8000/health"])
+
+        with patch.object(sys, "argv", ["run_workload.py", "--config", "C5", "--dry-run"]):
+            args = parse_args()
+        plan, urls = server_plan(args, ["nidA", "nidB"])
+        self.assertEqual([(n, r) for n, r, _ in plan], [(None, "server"), ("nidB", "server_node1"), (None, "proxy")])
+        for _, _, cmd in plan[:2]:
+            self.assertNotIn("--data-parallel-size", cmd)
+            self.assertEqual(cmd[cmd.index("--port") + 1], "8100")
+        self.assertIn("http://nidB:8100", plan[2][2])
+        self.assertEqual(urls[-1], "http://localhost:8000/health")
+
+        for bad in (["--config", "C4", "--platform", "tpu"], ["--config", "C5", "--devices", "4"]):
+            with patch.object(sys, "argv", ["run_workload.py", *bad]), self.assertRaises(SystemExit):
+                parse_args()
 
 
 if __name__ == "__main__":

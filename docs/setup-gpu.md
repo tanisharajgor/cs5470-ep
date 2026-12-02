@@ -103,7 +103,7 @@ vLLM has no tuned fused-MoE config for Qwen3-30B-A3B on A100-40GB and falls back
 | `ep8` | C4, C6 | `E=16,N=768,...` |
 
 ```bash
-bash scripts/tune_moe.sh          # all three (~1-2 h each); or: tune_moe.sh c1 / ep4 / ep8
+bash scripts/tune_moe.sh          # all three (~20 min each, batch sizes 16 64 256 1024); or: tune_moe.sh c1 / ep4 / ep8
 git add configs/moe_tuning/*.json && git commit -m "Add tuned MoE configs" && git push
 ```
 Requires the `$WORKSPACE/vllm` clone at the same version as the installed vLLM (v0.33.0). Check: after the JSONs exist, the server log no longer prints `Using default MoE config`. Runs made before tuning are practice runs; redo them.
