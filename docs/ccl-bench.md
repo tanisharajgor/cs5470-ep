@@ -5,8 +5,8 @@
 The serving-results integration supports C1–C3 (one node) and the 2-node GPU
 layouts C4/C5. Local checks cover complete benchmark export, CCL-Bench data
 generation, dashboard rendering, and Pareto plots. Sweep results are committed
-under `results/gpu/`: C1 in `results/gpu/C1/` (nine points, one repeat, no
-`run_meta.json`), C2/C3 in `results/gpu/C<N>-sharegpt-qwen3-30b-a3b-4gpu/`.
+under `results/gpu/C<N>-sharegpt-qwen3-30b-a3b-<4|8>gpu/`. C1 (nine points, one repeat)
+was a manual run, so its folder has no `run_meta.json`.
 
 Validation on 2026-12-01: the real C1, C2 and C3 sweeps (27 points) passed strict
 export, built one dashboard each, and plotted together
@@ -47,13 +47,13 @@ Alternatively, use `uv python install 3.12` and
 
 ## Export the committed C1 results
 
-The C1 sweep is committed in `results/gpu/C1/` (`git pull` gets it). For a new
+The C1 sweep is committed in `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/` (`git pull` gets it). For a new
 run that isn't committed yet, copy its full folder from Perlmutter as in
 [setup-gpu.md step 5](setup-gpu.md#5-copy-results-to-your-laptop). The C1 folder
 has no `run_meta.json`, so supply explicit layout flags:
 
 ```bash
-.venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1 \
+.venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu \
   --config C1 --platform gpu --devices 4 \
   --card trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23.yaml \
   --out build/ccl-C1-original
@@ -74,16 +74,17 @@ server. Validation failures should be investigated before rerunning a sweep.
 
 ```bash
 .venv-analysis/bin/python analysis/export_ccl.py \
-  results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu \
+  results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu --config C1 --platform gpu --devices 4 \
   --card trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23.yaml \
   --out build/ccl-C1
 ```
 
 Use your actual run directory name. Config, platform, device count, model, and
-workload come from `run_meta.json`. For older runs without it, explicitly add
+workload come from `run_meta.json`, so runner output (C2 onward) needs no layout
+flags. C1 is the one committed run without it, hence the explicit
 `--config C1 --platform gpu --devices 4`; dataset metadata comes from the card.
-For C2/C3, use their run directory and an appropriate card. The exporter sets
-TP/DP/EP for these three layouts and rejects topology overrides in
+For other configs, use their run directory and an appropriate card. The exporter sets
+TP/DP/EP for C1–C6 (TPU layouts included) and rejects topology overrides in
 `extra_server_args` to avoid ambiguous configuration claims.
 
 Review the card's hardware model, precision, network, framework versions, and

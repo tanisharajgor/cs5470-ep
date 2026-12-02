@@ -7,8 +7,8 @@
 | Hardware | Perlmutter, 1 node, 4x A100 40GB |
 | MoE tuning | `c1` layout ([setup-gpu.md step 3](setup-gpu.md#3-moe-kernel-tuning-once-per-team-not-per-person)) |
 | Card | `trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/` |
-| Results | `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/` (runner) or `results/gpu/C1/` (original manual run) |
-| Status | Done: 9 points (`c1_r0` … `c256_r0`), 1 repeat, committed in `results/gpu/C1/` (no `run_meta.json`). Ran on vLLM's default MoE kernels: the `c1` layout was never tuned, so C2–C5 have a small kernel advantage. Final runs (3 repeats) not done. |
+| Results | `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/` (the original manual run; a runner re-run writes to the same name) |
+| Status | Done: 9 points (`c1_r0` … `c256_r0`), 1 repeat, committed in `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/` (manual run, so no `run_meta.json`). Ran on vLLM's default MoE kernels: the `c1` layout was never tuned, so C2–C5 have a small kernel advantage. Final runs (3 repeats) not done. |
 
 Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
 Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
@@ -48,7 +48,7 @@ vllm bench serve --model Qwen/Qwen3-30B-A3B --dataset-name sharegpt \
   --dataset-path $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json \
   --num-prompts 50 --max-concurrency 16 --ignore-eos
 
-OUT=results/gpu/C1; mkdir -p $OUT
+OUT=results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu; mkdir -p $OUT
 for C in 1 2 4 8 16 32 64 128 256; do
   for REP in 0; do   # first pass: 1 rep; final runs: 0 1 2
     vllm bench serve --backend vllm --model Qwen/Qwen3-30B-A3B --endpoint /v1/completions \
@@ -65,15 +65,14 @@ C=1 and C=2 take the longest (~15+ min each). If the sweep doesn't fit in the 4 
 See [gpu-profiling.md](gpu-profiling.md). Not yet validated on Perlmutter.
 
 ## Copy results and analyze (laptop)
-The original run is committed in `results/gpu/C1/`; `git pull` gets it. For a new run, copy its folder as in [setup-gpu.md step 5](setup-gpu.md#5-copy-results-to-your-laptop). Then, in the analysis env ([ccl-bench.md](ccl-bench.md#separate-python-312-environments)):
+The original run is committed in `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/`; `git pull` gets it. For a new run, copy its folder as in [setup-gpu.md step 5](setup-gpu.md#5-copy-results-to-your-laptop). Then, in the analysis env ([ccl-bench.md](ccl-bench.md#separate-python-312-environments)):
 ```bash
 CARD=trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23.yaml
 
-# original run has no run_meta.json, so pass the layout explicitly
-.venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1 \
+# the committed run has no run_meta.json, so pass the layout explicitly
+# (a runner re-run has one; then the three layout flags can be dropped)
+.venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu \
   --config C1 --platform gpu --devices 4 --card $CARD --out build/ccl-C1-gpu
-# runner output: config/platform/devices come from run_meta.json
-# .venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu --card $CARD --out build/ccl-C1-gpu
 
 .venv-analysis/bin/python analysis/preview_ccl.py build/ccl-C1-gpu --out build/ccl-preview-C1-gpu
 .venv-analysis/bin/python analysis/plot_pareto.py build/ccl-C1-gpu --out figures/C1-gpu
