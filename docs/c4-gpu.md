@@ -8,7 +8,7 @@
 | MoE tuning | `ep8` layout (`E=16,N=768,...`). It can be tuned on a single 4-GPU node. |
 | Card | Reuse the C1 GPU card; the exporter sets TP=4, DP=2, EP=8 and 4 GPUs per node |
 | Results | `results/gpu/C4-sharegpt-qwen3-30b-a3b-8gpu/` |
-| Status | Not run. The multi-node launch is untested on Perlmutter. |
+| Status | In progress (2026-12-02): the 2-node launch works on Perlmutter; `ep8` tuned (4 batch sizes) and committed; first points saved, rest of the sweep pending. |
 
 Each config is independent: run C1–C5 in any order, on separate sessions or VMs.
 Other runbooks: [C1 GPU](c1-gpu.md) · [C2 GPU](c2-gpu.md) · [C3 GPU](c3-gpu.md) · [C5 GPU](c5-gpu.md)
@@ -62,4 +62,3 @@ The Pareto plot only combines runs with the same device count, so compare C4 aga
 
 ## Notes
 - `--max-num-seqs 256` applies per data-parallel rank, so C4 can hold 512 requests in total. The sweep stops at concurrency 256, so this doesn't change the results.
-- 

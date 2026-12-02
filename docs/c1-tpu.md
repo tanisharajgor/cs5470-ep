@@ -44,4 +44,4 @@ CARD=trace_collection/qwen3-30b-a3b-vllm-tpu-tp4-ep1-sharegpt-v6e-group_23/qwen3
 Equal chip count is only a budget assumption; see [ccl-bench.md](ccl-bench.md#pareto-plots) before drawing GPU/TPU conclusions.
 
 ## Notes
-- 
+- None yet.

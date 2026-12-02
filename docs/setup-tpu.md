@@ -91,4 +91,4 @@ gcloud compute instances delete <netid>-v6e --zone=us-east5-a
 tpu-inference writes a JAX/XLA trace; view it in TensorBoard / xprof. Check the tpu-inference docs for the env var, and keep profiled runs short (`--num-prompts 32`) since the profiler adds overhead.
 
 ## Notes / issues encountered
-- 
+- None yet.

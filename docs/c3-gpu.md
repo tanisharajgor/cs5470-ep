@@ -8,7 +8,7 @@
 | MoE tuning | `ep4` layout, same file as C2 ([setup-gpu.md step 3](setup-gpu.md#3-moe-kernel-tuning-once-per-team-not-per-person)) |
 | Card | Reuse the C1 GPU card; the exporter sets TP/DP/EP from the config |
 | Results | `results/gpu/C3-sharegpt-qwen3-30b-a3b-4gpu/` |
-| Status | Not run |
+| Status | Done 2026-12-01: 9 points, 1 repeat, tuned `ep4` kernels. Committed in `results/gpu/C3-sharegpt-qwen3-30b-a3b-4gpu/`. |
 
 Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
 Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
@@ -41,4 +41,5 @@ CARD=trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_2
 Make a proper C3 card before submitting upstream.
 
 ## Notes
-- 
+- c=256 … c=4 ran on `nid002201`; the allocation was lost at 13:50, and c=2 and c=1 were rerun on `nid001369` with `--skip-existing` (same flags and hardware type).
+- Within 1–3% of C1's system throughput from c=16 up; TTFT is higher at high load (858 ms vs. 656 ms at c=256).

@@ -8,7 +8,7 @@
 | MoE tuning | `c1` layout ([setup-gpu.md step 3](setup-gpu.md#3-moe-kernel-tuning-once-per-team-not-per-person)) |
 | Card | `trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/` |
 | Results | `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/` (runner) or `results/gpu/C1/` (original manual run) |
-| Status | First pass done: 9 points (`c1_r0` … `c256_r0`), 1 repeat, on Perlmutter at `/pscratch/sd/a/anishkar/cs5470-ep/results/gpu/C1`. No `run_meta.json`. Final runs (3 repeats) not done. |
+| Status | Done: 9 points (`c1_r0` … `c256_r0`), 1 repeat, committed in `results/gpu/C1/` (no `run_meta.json`). Ran on vLLM's default MoE kernels: the `c1` layout was never tuned, so C2–C5 have a small kernel advantage. Final runs (3 repeats) not done. |
 
 Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
 Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
@@ -65,13 +65,7 @@ C=1 and C=2 take the longest (~15+ min each). If the sweep doesn't fit in the 4 
 See [gpu-profiling.md](gpu-profiling.md). Not yet validated on Perlmutter.
 
 ## Copy results and analyze (laptop)
-Copy the folder as in [setup-gpu.md step 5](setup-gpu.md#5-copy-results-to-your-laptop). For the original run:
-```bash
-mkdir -p results/gpu
-scp -r anishkar@perlmutter.nersc.gov:/pscratch/sd/a/anishkar/cs5470-ep/results/gpu/C1 results/gpu/
-```
-
-Then, in the analysis env ([ccl-bench.md](ccl-bench.md#separate-python-312-environments)):
+The original run is committed in `results/gpu/C1/`; `git pull` gets it. For a new run, copy its folder as in [setup-gpu.md step 5](setup-gpu.md#5-copy-results-to-your-laptop). Then, in the analysis env ([ccl-bench.md](ccl-bench.md#separate-python-312-environments)):
 ```bash
 CARD=trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23.yaml
 
@@ -89,4 +83,4 @@ Open <http://127.0.0.1:8081>. Expect nine rows; `c16_smoke.json` and `summary.cs
 
 ## Notes
 - KV cache (A100-40GB, TP=4): 20.58 GiB/GPU, 898,992 tokens total, 219x max concurrency at 4096 tokens/request.
-- The original run logged `Using default MoE config`, so check whether it was made before the `c1` tuning before treating it as final.
+- The original run logged `Using default MoE config` (untuned kernels). For a fair final comparison: `bash scripts/tune_moe.sh c1` (~20 min), then rerun the sweep.

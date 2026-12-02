@@ -8,7 +8,7 @@
 | MoE tuning | `ep4` layout ([setup-gpu.md step 3](setup-gpu.md#3-moe-kernel-tuning-once-per-team-not-per-person)) |
 | Card | Reuse the C1 GPU card; the exporter sets TP/DP/EP from the config |
 | Results | `results/gpu/C2-sharegpt-qwen3-30b-a3b-4gpu/` |
-| Status | Not run |
+| Status | Done 2026-12-01: 9 points, 1 repeat, tuned `ep4` kernels; the sweep took ~50 min. Committed in `results/gpu/C2-sharegpt-qwen3-30b-a3b-4gpu/`. |
 
 Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
 Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
@@ -41,4 +41,5 @@ CARD=trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_2
 The C1 card's folder name says `tp4-ep1`. That's fine for local analysis, but make a proper C2 card before submitting upstream.
 
 ## Notes
-- 
+- c=128 looks like an outlier: mean TPOT 48 ms, higher than the 36 ms at c=256. With one repeat it can't be told from noise; check it with `--reps 3`.
+- Slowest of the 4-GPU layouts: 40% below C1 at c=1 and 8% below at c=256 (single runs).
