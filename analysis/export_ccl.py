@@ -22,7 +22,18 @@ LAYOUTS = {
     "C3": lambda d: dict(tp=d, dp_replicate=1, ep=d, per_node=d),
     "C4": lambda d: dict(tp=4, dp_replicate=d // 4, ep=d, per_node=4),
     "C5": lambda d: dict(tp=4, dp_replicate=d // 4, ep=4, per_node=4),
+    "C6": lambda d: dict(tp=d, dp_replicate=1, ep=d, per_node=d),  # TPU: C3 + fused EP MoE kernel
 }
+
+
+def plan_layout(config, devices, platform, args):
+    """LAYOUTS adjusted for TPU, where v6e-4 and v6e-8 are each a single host."""
+    layout = LAYOUTS[config](devices)
+    if platform == "tpu":
+        layout["per_node"] = devices
+        if config == "C4" and (args.get("c4_layout") or "tp8") == "tp8":
+            layout.update(tp=devices, dp_replicate=1)   # TP8 + EP8 (run_workload.py TPU_C4_LAYOUTS)
+    return layout
 
 
 def write_json(path, value):
@@ -54,7 +65,9 @@ def export(source, out, card_path, *, demo=False, config=None, platform=None, de
         raise ValueError(f"supply --config {'/'.join(LAYOUTS)} and --platform gpu/tpu (or run_meta.json)")
     number(devices, "devices", positive=True, integer=True)
     if config in ("C4", "C5") and devices != 8:
-        raise ValueError(f"{config} is defined for 8 devices (2 nodes x 4), got {devices}")
+        raise ValueError(f"{config} is defined for 8 devices (2 GPU nodes x 4, or one TPU v6e-8), got {devices}")
+    if config == "C6" and platform != "tpu":
+        raise ValueError("C6 is only defined on TPU (C3 + fused EP MoE kernel); GPU C6 needs its own layout")
     # Overrides that change topology require a new explicit layout/card, rather
     # than silently claiming that a C1/C2/C3 default was used.
     extra = args.get("extra_server_args", "")
@@ -87,7 +100,8 @@ def export(source, out, card_path, *, demo=False, config=None, platform=None, de
         point_card = copy.deepcopy(card)
         point_card["description"] = ("DEMO — shortened request arrays; not experimental evidence. " if demo else "") + (
             f"{config}, {platform}, {model}; max client concurrency={c}, repeat={rep}. "
-            "Client-measured serving results; no profiler metrics. Batch size is dynamic, not client concurrency.")
+            + (f"Server env: {' '.join(f'{k}={v}' for k, v in meta['server_env'].items())}. " if meta.get("server_env") else "")
+            + "Client-measured serving results; no profiler metrics. Batch size is dynamic, not client concurrency.")
         point_card["hf_url"] = f"https://huggingface.co/{model}"
         point_card["trace_url"] = None
         workload = point_card["workload"]
@@ -99,7 +113,7 @@ def export(source, out, card_path, *, demo=False, config=None, platform=None, de
                                     output_len=sum(data["output_lens"][i] for i in good) / len(good))
         if args.get("workload"):
             workload["data"]["dataset"] = args["workload"]
-        layout = LAYOUTS[config](devices)
+        layout = plan_layout(config, devices, platform, args)
         workload["hardware"]["xpu_spec"].update(type=platform.upper(), total_count=devices,
                                                    count_per_node=layout.pop("per_node"))
         if platform.upper() != card["workload"]["hardware"]["xpu_spec"]["type"].upper():
@@ -149,7 +163,7 @@ def main():
     p.add_argument("source", type=Path, help="one sweep directory, or one result JSON")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--card", type=Path, required=True, help="GPU/TPU workload card with hardware metadata")
-    p.add_argument("--config", choices=["C1", "C2", "C3"])
+    p.add_argument("--config", choices=sorted(LAYOUTS))
     p.add_argument("--platform", choices=["gpu", "tpu"])
     p.add_argument("--devices", type=int)
     p.add_argument("--demo", action="store_true", help="label all output as DEMO; use aggregate fields only")

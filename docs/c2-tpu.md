@@ -11,7 +11,7 @@
 | Status | Not run. It's unverified whether tpu-inference supports these flags for Qwen3-MoE. |
 
 Each config is independent: run C1, C2, C3 in any order, on separate sessions or VMs.
-Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md)
+Other runbooks: [C1 GPU](c1-gpu.md) · [C1 TPU](c1-tpu.md) · [C2 GPU](c2-gpu.md) · [C2 TPU](c2-tpu.md) · [C3 GPU](c3-gpu.md) · [C3 TPU](c3-tpu.md) · [C4 TPU](c4-tpu.md) · [C5 TPU](c5-tpu.md) · [C6 TPU](c6-tpu.md) · [TPU profiling](tpu-profiling.md)
 
 ## Before you start
 - Do [setup-tpu.md](setup-tpu.md) steps 1–5.

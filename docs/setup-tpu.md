@@ -1,8 +1,25 @@
-# TPU setup (Cloud TPU v6e, 4 chips)
+# TPU setup (Cloud TPU v6e, 4 or 8 chips)
 
 VM request, install, and teardown shared by every TPU config. After step 5,
-follow any config doc, in any order: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md).
+follow any config doc, in any order: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md) ·
+[C4](c4-tpu.md) · [C5](c5-tpu.md) · [C6](c6-tpu.md), and [profiling](tpu-profiling.md).
 GPU counterpart: [setup-gpu.md](setup-gpu.md).
+
+**Shortcut:** steps 1, 2, 6, 7 are wrapped by `scripts/tpu_vm.sh` (laptop) and steps 4–5 by
+`scripts/setup_tpu.sh` (VM). The manual commands below are what they run.
+```bash
+NETID=<netid> bash scripts/tpu_vm.sh create 4      # 4 = v6e-4 (C1, C2, C3, C6); 8 = v6e-8 (C4, C5)
+NETID=<netid> bash scripts/tpu_vm.sh status 4      # until RUNNING
+NETID=<netid> bash scripts/tpu_vm.sh ssh 4
+# on the VM:
+tmux new -s run
+git clone https://github.com/tanisharajgor/cs5470-ep.git && cd cs5470-ep && bash scripts/setup_tpu.sh
+# back on the laptop, before the VM expires:
+NETID=<netid> bash scripts/tpu_vm.sh copy 4        # results/tpu; `traces 4` for profiler output
+NETID=<netid> bash scripts/tpu_vm.sh delete 4
+```
+`ct6e-standard-8t` (v6e-8) is one host with 8 chips, so C4/C5 on TPU need no multi-node setup.
+It may be harder to get through flex-start than a v6e-4; `bash scripts/tpu_vm.sh zones 8` lists zones.
 
 Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../workloads/sharegpt/README.md)
 
@@ -23,11 +40,11 @@ gcloud compute instances create <netid>-v6e \
   --maintenance-policy=TERMINATE \
   --image-project=ubuntu-os-accelerator-images \
   --image-family=ubuntu-accel-2204-amd64-tpu-v5e-v5p-v6e \
-  --boot-disk-size=200GB \
+  --boot-disk-size=300GB \
   --scopes=cloud-platform
 ```
 - `ct6e-standard-4t` = TPU v6e, 4 chips. The image family name just lists which TPUs the image supports.
-- `--boot-disk-size=200GB`: the model is 57 GB, and the env, caches and dataset come on top.
+- `--boot-disk-size=300GB`: the model is 57 GB; the env, caches, dataset and profiler traces come on top.
 - Flex-start queues the request until 4 chips are free: minutes to 2 h. After 2 h the request expires; submit again.
 
 Check status (another terminal is fine; the `create` command may block while it waits):

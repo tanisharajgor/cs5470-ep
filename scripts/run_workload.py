@@ -9,19 +9,26 @@ Examples:
     python scripts/run_workload.py --config C3 --workload decode --reps 3
     python scripts/run_workload.py --config C1 --dry-run                         # print commands only
     python scripts/run_workload.py --config C4                                   # 8 GPUs: inside `salloc -N 2`
+    python scripts/run_workload.py --platform tpu --config C6                    # TPU: C3 + fused EP kernel
 
 On GPU, run on a Perlmutter compute node (after `salloc`, cs5470-ep env active). On TPU, run on
 the TPU VM with the vllm-tpu env active. Either way, from any directory.
 
-C4 and C5 use 8 GPUs = 2 Perlmutter nodes. Run them inside a 2-node `salloc` from the first node;
-the script starts the second node's part with `srun`. GPU only for now.
-    C4  one server across both nodes: TP=4 inside each node x DP=2, EP over all 8 GPUs
-    C5  two independent C3 servers (one per node) behind scripts/lb_proxy.py on the usual port
+C4 and C5 use 8 devices. On GPU that is 2 Perlmutter nodes: run inside a 2-node `salloc` from the
+first node; the script starts the second node's part with `srun`. On TPU it is one v6e-8 VM
+(ct6e-standard-8t, a single host with 8 chips), so everything runs locally.
+    C4  GPU: one server across both nodes, TP=4 inside each node x DP=2, EP over all 8 GPUs
+        TPU: one server over all 8 chips, EP=8; --c4-layout tp8 (default) or tp4dp2 (same as GPU)
+    C5  two independent C3 servers (GPU: one per node; TPU: chips 0-3 and 4-7) behind
+        scripts/lb_proxy.py on the usual port
+    C6  TPU: C3 plus the fused EP MoE kernel (USE_FUSED_EP_MOE_V2=1), on 4 or 8 chips.
+        GPU: run C4/C5 with --extra-server-args (e.g. another --all2all-backend) and --name C6-...
 
 Each run writes one folder, results/<platform>/<run-name>/:
     run_meta.json        exact commands, args, versions, hostname, devices
     c<C>_r<R>.json       vllm bench serve results (what the plots read)
-    logs/server.log      vllm serve output (C4/C5 also write server_node1.log, and C5 proxy.log)
+    logs/server.log      vllm serve output (GPU C4/C5 also write server_node1.log, TPU C5 server_replica1.log;
+                         C5 also proxy.log)
     logs/warmup.log      warm-up client output
     logs/c<C>_r<R>.log   client output for each point (the summary table you see in the terminal)
     logs/driver.log      everything this script printed
@@ -45,12 +52,26 @@ CONFIGS = {
     "C2": lambda n: ["--data-parallel-size", str(n), "--enable-expert-parallel"],         # EP, DP attention
     "C3": lambda n: ["--tensor-parallel-size", str(n), "--enable-expert-parallel"],       # EP + TP attention
 }
-# 8-GPU configs span 2 nodes x 4 GPUs (see server_plan). C6 = best of C4/C5 with another
-# all-to-all backend or --enable-dbo; run it as C4/C5 with --extra-server-args and --name C6-...
+# 8-device configs (see server_plan). On GPU they span 2 nodes x 4 GPUs; on TPU, one v6e-8 host.
 MULTI_NODE = {"C4", "C5"}
 GPUS_PER_NODE = 4
 DP_RPC_PORT = 13345     # C4: head node's data-parallel RPC port
-REPLICA_PORT = 8100     # C5: each replica's own port; the proxy listens on --port
+REPLICA_PORT = 8100     # C5: each replica's own port (TPU: 8100 and 8101); the proxy listens on --port
+
+# TPU C6: the alternate all-to-all path on TPU is tpu-inference's fused EP MoE kernel instead of
+# the default GMM EP kernel. Layout is C3 (TP attention + EP experts) on 4 or 8 chips.
+FUSED_EP_ENV = {"USE_FUSED_EP_MOE_V2": "1"}
+# TPU C4 layouts on one v6e-8. tp8 needs only the TP+EP path that C3 uses; tp4dp2 matches GPU C4
+# exactly but needs data-parallel attention (the C2 path), which tpu-inference may not support.
+TPU_C4_LAYOUTS = {
+    "tp8": ["--tensor-parallel-size", "8", "--enable-expert-parallel"],
+    "tp4dp2": ["--tensor-parallel-size", "4", "--data-parallel-size", "2", "--enable-expert-parallel"],
+}
+# TPU C5: two 4-chip processes on one v6e-8 host. Each process sees only its chips and forms
+# its own 2x2 slice (libtpu multi-process env vars). Verify the split on the first run (see
+# docs/c5-tpu.md): each server log should list 4 devices.
+TPU_C5_CHIPS = ["0,1,2,3", "4,5,6,7"]
+TPU_C5_ENV = {"TPU_CHIPS_PER_PROCESS_BOUNDS": "2,2,1", "TPU_PROCESS_BOUNDS": "1,1,1"}
 
 # Workloads and phases from workloads/sharegpt/README.md, as `vllm bench serve` flags.
 SHAREGPT = ["--dataset-name", "sharegpt", "--dataset-path", "{dataset_path}"]
@@ -72,9 +93,9 @@ DEFAULT_DATASET = os.path.join(os.environ.get("PSCRATCH", os.path.expanduser("~"
                                "ShareGPT_V3_unfiltered_cleaned_split.json")
 
 
-def parse_args():
+def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--config", required=True, choices=sorted(set(CONFIGS) | MULTI_NODE))
+    p.add_argument("--config", required=True, choices=sorted(set(CONFIGS) | MULTI_NODE | {"C6"}))
     p.add_argument("--platform", default="gpu", choices=["gpu", "tpu"])
     p.add_argument("--devices", type=int, help="GPUs / TPU chips to use (default 4; C4/C5: 8)")
     p.add_argument("--model", default="Qwen/Qwen3-30B-A3B")
@@ -91,20 +112,42 @@ def parse_args():
     p.add_argument("--skip-existing", action="store_true", help="skip points whose result file exists")
     p.add_argument("--no-warmup", action="store_true")
     p.add_argument("--extra-server-args", default="", help='extra vllm serve flags, e.g. "--all2all-backend naive"')
+    p.add_argument("--server-env", nargs="*", default=[], metavar="KEY=VALUE",
+                   help="extra environment variables for the vllm serve process(es), recorded in run_meta.json")
+    p.add_argument("--c4-layout", choices=sorted(TPU_C4_LAYOUTS),
+                   help="TPU C4 only: tp8 = TP8 + EP8 (default), tp4dp2 = TP4 x DP2 + EP8 like GPU C4")
     p.add_argument("--dry-run", action="store_true", help="print the commands without running anything")
-    args = p.parse_args()
+    args = p.parse_args(argv)
     if args.devices is None:
-        args.devices = 2 * GPUS_PER_NODE if args.config in MULTI_NODE else 4
-    if args.config in MULTI_NODE:
-        if args.platform != "gpu":
-            p.error(f"{args.config} is GPU-only for now (TPU v6e-8 is a single host; not wired up yet)")
-        if args.devices != 2 * GPUS_PER_NODE:
-            p.error(f"{args.config} is defined for 2 nodes x {GPUS_PER_NODE} GPUs = {2 * GPUS_PER_NODE} devices")
+        args.devices = 8 if args.config in MULTI_NODE else 4
+    if args.config in MULTI_NODE and args.devices != 8:
+        where = f"2 nodes x {GPUS_PER_NODE} GPUs" if args.platform == "gpu" else "one v6e-8 VM"
+        p.error(f"{args.config} is defined for {where} = 8 devices")
+    if args.config == "C6":
+        if args.platform != "tpu":
+            p.error("C6 on GPU: run C4 or C5 with --extra-server-args (e.g. another --all2all-backend) and --name C6-...")
+        if args.devices not in (4, 8):
+            p.error("TPU C6 runs on 4 chips (v6e-4) or 8 chips (v6e-8)")
+    tpu_c4 = args.config == "C4" and args.platform == "tpu"
+    if args.c4_layout and not tpu_c4:
+        p.error("--c4-layout only applies to --config C4 --platform tpu")
+    if tpu_c4 and not args.c4_layout:
+        args.c4_layout = "tp8"
+    try:
+        args.server_env = dict(kv.split("=", 1) for kv in args.server_env)
+    except ValueError:
+        p.error("--server-env takes KEY=VALUE pairs")
     return args
 
 
+def multi_node(args):
+    """True when the run spans two Slurm nodes (GPU C4/C5); TPU runs are always one host."""
+    return args.platform == "gpu" and args.config in MULTI_NODE
+
+
 def server_cmd(args):
-    return (["vllm", "serve", args.model] + CONFIGS[args.config](args.devices) + SERVER_FLAGS
+    layout = CONFIGS["C3" if args.config == "C6" else args.config](args.devices)
+    return (["vllm", "serve", args.model] + layout + SERVER_FLAGS
             + ["--port", str(args.port)] + shlex.split(args.extra_server_args))
 
 
@@ -127,11 +170,16 @@ def job_nodes():
 
 
 def server_plan(args, nodes):
-    """[(node or None for this one, role, command)]; plus the URLs that must answer /health."""
+    """[(node or None for this one, role, command, env)]; plus the URLs that must answer /health.
+
+    env holds only the variables added on top of this process's environment."""
     extra = shlex.split(args.extra_server_args)
     base = ["vllm", "serve", args.model] + SERVER_FLAGS
+    env = {**(FUSED_EP_ENV if args.config == "C6" else {}), **args.server_env}
     if args.config not in MULTI_NODE:
-        return [(None, "server", server_cmd(args))], [f"http://localhost:{args.port}/health"]
+        return [(None, "server", server_cmd(args), env)], [f"http://localhost:{args.port}/health"]
+    if args.platform == "tpu":
+        return tpu_server_plan(args, base, extra, env)
     head, worker = nodes[0], nodes[1]
     if args.config == "C4":
         # One server over both nodes: each DP rank is TP=4 inside a node; EP = TP x DP = 8.
@@ -139,27 +187,47 @@ def server_plan(args, nodes):
               "--data-parallel-size", "2", "--data-parallel-size-local", "1",
               "--data-parallel-address", host_ip(head),
               "--data-parallel-rpc-port", str(DP_RPC_PORT)]
-        return ([(None, "server", base + dp + ["--port", str(args.port)] + extra),
-                 (worker, "server_node1", base + dp + ["--headless", "--data-parallel-start-rank", "1"] + extra)],
+        return ([(None, "server", base + dp + ["--port", str(args.port)] + extra, env),
+                 (worker, "server_node1", base + dp + ["--headless", "--data-parallel-start-rank", "1"] + extra, env)],
                 [f"http://localhost:{args.port}/health"])
     # C5: two independent C3 replicas, one per node, behind the least-loaded proxy on --port.
     replica = base + CONFIGS["C3"](GPUS_PER_NODE) + ["--port", str(REPLICA_PORT)] + extra
     proxy = [sys.executable, str(ROOT / "scripts" / "lb_proxy.py"), "--port", str(args.port),
              "--upstream", f"http://localhost:{REPLICA_PORT}", f"http://{worker}:{REPLICA_PORT}"]
-    return ([(None, "server", replica), (worker, "server_node1", replica), (None, "proxy", proxy)],
+    return ([(None, "server", replica, env), (worker, "server_node1", replica, env), (None, "proxy", proxy, {})],
             [f"http://localhost:{REPLICA_PORT}/health", f"http://{worker}:{REPLICA_PORT}/health",
              f"http://localhost:{args.port}/health"])
 
 
-def launch(node, cmd, log_path):
-    """Start cmd here, or on another node of the allocation via srun (inherits this env)."""
+def tpu_server_plan(args, base, extra, env):
+    """TPU C4/C5 on one v6e-8 host (8 chips)."""
+    if args.config == "C4":
+        return ([(None, "server", base + TPU_C4_LAYOUTS[args.c4_layout] + ["--port", str(args.port)] + extra, env)],
+                [f"http://localhost:{args.port}/health"])
+    # C5: two C3 replicas on chips 0-3 and 4-7, each its own libtpu process, behind the proxy.
+    plan, urls = [], []
+    for i, chips in enumerate(TPU_C5_CHIPS):
+        port = REPLICA_PORT + i
+        replica_env = {**TPU_C5_ENV, "TPU_VISIBLE_CHIPS": chips, "TPU_PROCESS_PORT": str(8476 + i), **env}
+        plan.append((None, "server" if i == 0 else f"server_replica{i}",
+                     base + CONFIGS["C3"](4) + ["--port", str(port)] + extra, replica_env))
+        urls.append(f"http://localhost:{port}/health")
+    proxy = [sys.executable, str(ROOT / "scripts" / "lb_proxy.py"), "--port", str(args.port),
+             "--upstream", *[u.removesuffix("/health") for u in urls]]
+    return plan + [(None, "proxy", proxy, {})], urls + [f"http://localhost:{args.port}/health"]
+
+
+def launch(node, cmd, log_path, env=None):
+    """Start cmd here, or on another node of the allocation via srun (inherits this env, plus env)."""
     if node:
         cmd = ["srun", "--nodes=1", "--ntasks=1", f"--nodelist={node}",
                f"--gpus-per-node={GPUS_PER_NODE}", "--overlap"] + cmd
     log = open(log_path, "w")
+    if env:
+        log.write("# env: " + " ".join(f"{k}={v}" for k, v in env.items()) + "\n")
     log.write(f"$ {shlex.join(cmd)}\n")
     log.flush()
-    return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+    return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, **(env or {})})
 
 
 def bench_cmd(args, concurrency, num_prompts, out_dir=None, filename=None):
@@ -280,22 +348,24 @@ def main():
     if args.startup_timeout is None:
         args.startup_timeout = 3600 if args.platform == "tpu" else 1200
     model_slug = args.model.split("/")[-1].lower()
-    name = args.name or f"{args.config}-{args.workload}-{model_slug}-{args.devices}{args.platform}"
+    layout_tag = f"-{args.c4_layout}" if args.c4_layout not in (None, "tp8") else ""
+    name = args.name or f"{args.config}{layout_tag}-{args.workload}-{model_slug}-{args.devices}{args.platform}"
     out_dir = ROOT / "results" / args.platform / name
-    nodes = job_nodes()
-    if args.config in MULTI_NODE and len(nodes) != 2:
+    nodes = job_nodes() if multi_node(args) else []
+    if multi_node(args) and len(nodes) != 2:
         if not args.dry_run:
             sys.exit(f"{args.config} needs a 2-node allocation (found {len(nodes) or 'none'}): "
                      'salloc -N 2 -C "gpu&hbm40g" --gpus-per-node 4 ...')
         nodes = ["<node0>", "<node1>"]
-    elif args.config in MULTI_NODE and nodes[0] != socket.gethostname().split(".")[0] and not args.dry_run:
+    elif multi_node(args) and nodes[0] != socket.gethostname().split(".")[0] and not args.dry_run:
         sys.exit(f"run this from one of the job's nodes ({', '.join(nodes)}), not {socket.gethostname()}")
     plan, health_urls = server_plan(args, nodes)
     serve = plan[0][2]
 
     if args.dry_run:
-        for node, role, cmd in plan:
-            print(f"{role} ({node or 'this node'}):", shlex.join(cmd))
+        for node, role, cmd, env in plan:
+            env_str = "".join(f"{k}={v} " for k, v in env.items())
+            print(f"{role} ({node or 'this node'}): {env_str}{shlex.join(cmd)}")
         if not args.no_warmup:
             print("warmup:", shlex.join(bench_cmd(args, 16, 50)))
         for c in args.concurrency:
@@ -311,18 +381,20 @@ def main():
     logs = out_dir / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     sys.stdout = Tee(sys.stdout, logs / "driver.log")
-    meta = {"args": vars(args), "server_cmd": serve, **versions(args.platform)}
+    meta = {"args": vars(args), "server_cmd": serve, "server_env": plan[0][3], **versions(args.platform)}
     if len(plan) > 1:
-        meta["nodes"] = nodes
-        meta["server_cmds"] = {role: {"node": node or nodes[0], "cmd": cmd} for node, role, cmd in plan}
+        if nodes:
+            meta["nodes"] = nodes
+        meta["server_cmds"] = {role: {"node": node or (nodes[0] if nodes else socket.gethostname()),
+                                      "cmd": cmd, "env": env} for node, role, cmd, env in plan}
     (out_dir / "run_meta.json").write_text(json.dumps(meta, indent=2))
 
     procs = []
     try:
-        for node, role, cmd in plan:
+        for node, role, cmd, env in plan:
             log_path = logs / f"{role}.log"
             print(f"starting {role} on {node or 'this node'} (log: {log_path}):\n  {shlex.join(cmd)}")
-            procs.append((role, launch(node, cmd, log_path), log_path))
+            procs.append((role, launch(node, cmd, log_path, env), log_path))
         wait_for_servers(procs, health_urls, args.startup_timeout)
         if not args.no_warmup:
             print("warm-up (50 prompts, c=16, not saved)")
