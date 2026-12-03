@@ -5,7 +5,7 @@ The commands follow vLLM 0.33.0's profiler API. They need validation on a comput
 node with the team's actual vLLM/CUDA environment. Do not claim profiler metrics
 or a successful capture until worker JSON files contain GPU kernel events.
 
-This is separate from the validated [serving-results runbook](ccl-bench.md).
+This is separate from the validated [serving-results runbook](../analysis/ccl-bench.md).
 Existing unprofiled C1 results remain the throughput baseline. Profiling affects
 timing, and the capped trace below samples execution rather than covering the
 whole benchmark. It is not a substitute for the concurrency sweep.
@@ -21,7 +21,7 @@ salloc -N 1 -C "gpu&hbm40g" --gpus-per-node 4 \
 
 Use the team's valid allocation account if it differs. On the assigned `nid...`
 node, activate the same GPU environment used for the baseline, with its existing
-scratch/cache variables (see [GPU setup](setup-gpu.md)). Do not create a
+scratch/cache variables (see [GPU setup](setup.md)). Do not create a
 new environment or install CPU analysis dependencies into it.
 
 ```bash

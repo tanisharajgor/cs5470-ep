@@ -1,5 +1,5 @@
 #!/bin/bash
-# Laptop helper for the team's Cloud TPU v6e VMs (docs/setup-tpu.md steps 1, 2, 6, 7).
+# Laptop helper for the team's Cloud TPU v6e VMs (docs/tpu/setup.md steps 1, 2, 6, 7).
 #
 #   NETID=<netid> bash scripts/tpu_vm.sh create 4     # v6e-4 (C1, C2, C3, C6); 8 = v6e-8 (C4, C5, C6 on 8)
 #   NETID=<netid> bash scripts/tpu_vm.sh status 4

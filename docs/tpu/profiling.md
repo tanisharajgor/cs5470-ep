@@ -2,13 +2,13 @@
 
 **Status: written against vLLM's profiler API and the other team's v6e traces; not run on a TPU yet.**
 
-The sweeps ([c1-tpu.md](c1-tpu.md) … [c6-tpu.md](c6-tpu.md)) give the Pareto curves. These
+The sweeps ([tpu/c1.md](c1.md) … [tpu/c6.md](c6.md)) give the Pareto curves. These
 traces show *why*: how each decode/prefill step splits into the MoE kernel, the EP all-to-all,
 attention and TP all-reduces. They feed the CCL-Bench TPU tools (`json_tpu` traces). Keep them
 separate from sweeps: the profiler slows the server down.
 
 ## What it captures
-[scripts/profile_tpu.py](../scripts/profile_tpu.py) starts one server and, for each window, runs
+[scripts/profile_tpu.py](../../scripts/profile_tpu.py) starts one server and, for each window, runs
 the same shape once unprofiled (so XLA compilation isn't in the trace), then once with
 `vllm bench serve --profile`.
 
@@ -61,7 +61,7 @@ Apply **ccl-bench PR #59** to the `../ccl-bench` checkout first. Without it:
   names, but TPU names them generically, e.g. `psum`; #59 uses `args.hlo_category`);
 - `avg_step_time` / `compute_comm_overlap` find no steps (#59 uses the `jit_step_fun*` device events).
 
-Use a separate worktree, so the pinned checkout the serving tests use ([ccl-bench.md](ccl-bench.md)) stays untouched:
+Use a separate worktree, so the pinned checkout the serving tests use ([ccl-bench.md](../analysis/ccl-bench.md)) stays untouched:
 ```bash
 git -C ../ccl-bench fetch origin pull/59/head:pr59
 git -C ../ccl-bench worktree add ../ccl-bench-pr59 pr59     # run the TPU tools from ../ccl-bench-pr59/tools

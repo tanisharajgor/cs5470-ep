@@ -1,5 +1,5 @@
 #!/bin/bash
-# One-time GPU setup on Perlmutter (docs/setup-gpu.md step 1), as one re-runnable script.
+# One-time GPU setup on Perlmutter (docs/gpu/setup.md step 1), as one re-runnable script.
 # Every step checks whether it's already done, so after a dropped session just run it again.
 #
 # Run on a LOGIN node (no salloc needed), ideally inside tmux, from the repo checkout:
@@ -120,5 +120,5 @@ Every new shell:
   module load conda && conda activate $ENV
   cd $REPO
 
-Next: allocate a node (docs/setup-gpu.md step 2), then follow any docs/c<N>-gpu.md.
+Next: allocate a node (docs/gpu/setup.md step 2), then follow any docs/gpu/c<N>.md.
 EOF

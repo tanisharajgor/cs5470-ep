@@ -1,5 +1,5 @@
 #!/bin/bash
-# One-time setup on a fresh Cloud TPU v6e VM (docs/setup-tpu.md steps 4-5), as one re-runnable script.
+# One-time setup on a fresh Cloud TPU v6e VM (docs/tpu/setup.md steps 4-5), as one re-runnable script.
 # Every step checks whether it's already done, so after a dropped SSH session just run it again.
 #
 # Run ON THE VM, inside tmux, from the repo checkout:
@@ -87,6 +87,6 @@ cat <<EOF
 Every new shell:
   source $ENV/bin/activate && cd $REPO
 
-Next: any docs/c<N>-tpu.md, e.g.
+Next: any docs/tpu/c<N>.md, e.g.
   python scripts/run_workload.py --platform tpu --config C1 --dry-run
 EOF

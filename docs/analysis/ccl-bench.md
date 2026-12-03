@@ -8,6 +8,12 @@ generation, dashboard rendering, and Pareto plots. Sweep results are committed
 under `results/gpu/C<N>-sharegpt-qwen3-30b-a3b-<4|8>gpu/`. C1 (nine points, one repeat)
 was a manual run, so its folder has no `run_meta.json`.
 
+Validation on 2026-12-03: all GPU sweeps (C1–C3 at 9 points each; C4, C4-socket and
+C5 at 6 points each, 45 points in total) passed strict export into a fresh
+`build/ccl-final/`, built one dashboard each, and plotted as
+`figures/gpu-C1-C2-C3/`, `figures/gpu-C4-C5/` and `figures/gpu-C4-C5-socket/`
+([commands below](#rebuild-every-gpu-export-and-figure)); 17 local tests passed.
+
 Validation on 2026-12-01: the real C1, C2 and C3 sweeps (27 points) passed strict
 export, built one dashboard each, and plotted together
 (`figures/gpu-C1-C2-C3/pareto.png`); 15 local tests passed.
@@ -18,7 +24,7 @@ metrics) through CCL-Bench, and produced PNG/PDF/CSV Pareto outputs. The demo
 dashboard also passed the headless Chrome smoke check. C2/C3 layouts are covered
 by local fixtures; they have not been validated here against real C2/C3 runs.
 
-The separate [GPU profiling runbook](gpu-profiling.md) documents how to collect
+The separate [GPU profiling runbook](../gpu/profiling.md) documents how to collect
 traces and try compatible upstream metric tools. **GPU trace collection has not
 been run or validated on Perlmutter as part of this integration.** Trace-derived
 metrics are not registered by the serving preview. The exporter also accepts the
@@ -33,7 +39,7 @@ vLLM, or profiler trace is required for serving analysis.
 
 ## Separate Python 3.12 environments
 
-Keep the GPU setup in [setup-gpu.md](setup-gpu.md); its wheel
+Keep the GPU setup in [gpu/setup.md](../gpu/setup.md); its wheel
 dependency is also recorded in `requirements-gpu.txt`. Create a CPU environment
 from this repo root, without installing GPU or CCL-Bench root requirements:
 
@@ -49,7 +55,7 @@ Alternatively, use `uv python install 3.12` and
 
 The C1 sweep is committed in `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/` (`git pull` gets it). For a new
 run that isn't committed yet, copy its full folder from Perlmutter as in
-[setup-gpu.md step 5](setup-gpu.md#5-copy-results-to-your-laptop). The C1 folder
+[gpu/setup.md step 5](../gpu/setup.md#5-copy-results-to-your-laptop). The C1 folder
 has no `run_meta.json`, so supply explicit layout flags:
 
 ```bash
@@ -103,6 +109,30 @@ request-array lengths, exact successful token totals, filename concurrency,
 and consistency of reported aggregates (1% tolerance). Errors identify failed
 requests, which are excluded from latency averages. Missing detailed arrays
 fail clearly rather than producing partial request-derived metrics.
+
+## Rebuild every GPU export and figure
+
+From the repo root, after `git pull`. Exports refuse to overwrite, so this starts from an empty
+`build/ccl-final/`. An old export in another folder can silently hold stale data, so rebuild
+rather than reuse one.
+
+```bash
+PY=.venv-analysis/bin/python; OUT=build/ccl-final; rm -rf $OUT; mkdir -p $OUT
+CARD=trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23.yaml
+$PY analysis/export_ccl.py results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu --config C1 --platform gpu --devices 4 --card $CARD --out $OUT/C1-gpu
+for c in C2 C3; do $PY analysis/export_ccl.py results/gpu/$c-sharegpt-qwen3-30b-a3b-4gpu --card $CARD --out $OUT/$c-gpu; done
+for c in C4 C4-socket C5; do $PY analysis/export_ccl.py results/gpu/$c-sharegpt-qwen3-30b-a3b-8gpu --card $CARD --out $OUT/$c-gpu; done
+for c in C1 C2 C3 C4 C4-socket C5; do $PY analysis/preview_ccl.py $OUT/$c-gpu --out $OUT/preview-$c; done
+
+# One plot per hardware budget (the plotter rejects mixing 4- and 8-GPU runs)
+$PY analysis/plot_pareto.py $OUT/C1-gpu $OUT/C2-gpu $OUT/C3-gpu --out figures/gpu-C1-C2-C3
+$PY analysis/plot_pareto.py $OUT/C4-gpu $OUT/C5-gpu --out figures/gpu-C4-C5
+$PY analysis/plot_pareto.py $OUT/C4-gpu $OUT/C4-socket-gpu $OUT/C5-gpu --out figures/gpu-C4-C5-socket
+
+# Browse one dashboard (swap preview-C4 for any other)
+$PY -m http.server 8081 --bind 127.0.0.1 --directory $OUT/preview-C4
+```
+`C4-socket` is C4 over NCCL's TCP fallback ([gpu/c4.md](../gpu/c4.md#cross-node-traffic-nccl-over-slingshot)). Label it that way wherever it appears.
 
 ## Local CCL-Bench dashboard
 

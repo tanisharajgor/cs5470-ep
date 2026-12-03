@@ -143,7 +143,7 @@ def main():
     if args.config == "C5":
         sys.exit("C5 is two C3 replicas behind a proxy; profile C3 instead (see this script's --help)")
     if any(w.startswith("sharegpt") for w in ours.windows) and not args.dry_run and not Path(args.dataset_path).exists():
-        sys.exit(f"dataset not found: {args.dataset_path} (see docs/setup-tpu.md), or drop the sharegpt window")
+        sys.exit(f"dataset not found: {args.dataset_path} (see docs/tpu/setup.md), or drop the sharegpt window")
     if args.startup_timeout is None:
         args.startup_timeout = 3600
 
@@ -211,7 +211,7 @@ def main():
     finally:
         for _, proc, _ in reversed(procs):
             rw.stop_server(proc)
-    print(f"done; traces in {out_dir}. Copy them off before the VM expires (docs/tpu-profiling.md).")
+    print(f"done; traces in {out_dir}. Copy them off before the VM expires (docs/tpu/profiling.md).")
 
 
 if __name__ == "__main__":

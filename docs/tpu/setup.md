@@ -1,9 +1,9 @@
 # TPU setup (Cloud TPU v6e, 4 or 8 chips)
 
 VM request, install, and teardown shared by every TPU config. After step 5,
-follow any config doc, in any order: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md) ·
-[C4](c4-tpu.md) · [C5](c5-tpu.md) · [C6](c6-tpu.md), and [profiling](tpu-profiling.md).
-GPU counterpart: [setup-gpu.md](setup-gpu.md).
+follow any config doc, in any order: [C1](c1.md) · [C2](c2.md) · [C3](c3.md) ·
+[C4](c4.md) · [C5](c5.md) · [C6](c6.md), and [profiling](profiling.md).
+GPU counterpart: [gpu/setup.md](../gpu/setup.md).
 
 **Shortcut:** steps 1, 2, 6, 7 are wrapped by `scripts/tpu_vm.sh` (laptop) and steps 4–5 by
 `scripts/setup_tpu.sh` (VM). The manual commands below are what they run.
@@ -21,7 +21,7 @@ NETID=<netid> bash scripts/tpu_vm.sh delete 4
 `ct6e-standard-8t` (v6e-8) is one host with 8 chips, so C4/C5 on TPU need no multi-node setup.
 It may be harder to get through flex-start than a v6e-4; `bash scripts/tpu_vm.sh zones 8` lists zones.
 
-Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../workloads/sharegpt/README.md)
+Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../../workloads/sharegpt/README.md)
 
 The TPU VM is temporary: it **deletes itself, disk included, when `--max-run-duration` runs out**. Have these steps ready before it starts, and copy results off before the deadline.
 
@@ -88,7 +88,7 @@ mkdir -p ~/data && wget -P ~/data https://huggingface.co/datasets/anon8231489123
 hf download Qwen/Qwen3-30B-A3B                   # ~57 GB into ~/.cache/huggingface
 ```
 
-Now run the sweep from any config doc: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md).
+Now run the sweep from any config doc: [C1](c1.md) · [C2](c2.md) · [C3](c3.md).
 
 Time budget for a 4 h VM: ~15 min install + downloads, up to ~40 min first server start, ~20-30 min for concurrency 256 to 16. Plan on one config per VM. Running out of time? Re-run the same command with `--skip-existing` on a new VM to fill in only the missing points.
 

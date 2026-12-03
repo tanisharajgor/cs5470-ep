@@ -229,12 +229,22 @@ class RunnerTest(unittest.TestCase):
         self.assertNotIn("--headless", head)
         self.assertEqual(worker[worker.index("--data-parallel-start-rank") + 1], "1")
         self.assertEqual(urls, ["http://localhost:8000/health"])
+        for _, _, _, env in plan:  # Slingshot via NERSC's libfabric plugin, not the TCP fallback
+            self.assertEqual(env["NCCL_NET"], "AWS Libfabric")
+            self.assertEqual(env["NCCL_GRAPH_REGISTER"], "0")
+            self.assertTrue(env["LD_LIBRARY_PATH"].startswith("/global/common/software/nersc9/nccl/"))
+        with patch.object(sys, "argv", ["run_workload.py", "--config", "C4", "--dry-run",
+                                        "--server-env", "NCCL_NET=Socket", "NCCL_DEBUG=INFO"]):
+            plan, _ = server_plan(parse_args(), ["nidA", "nidB"])
+        self.assertEqual(plan[0][3]["NCCL_NET"], "Socket")
+        self.assertEqual(plan[1][3]["NCCL_DEBUG"], "INFO")
 
         with patch.object(sys, "argv", ["run_workload.py", "--config", "C5", "--dry-run"]):
             args = parse_args()
         plan, urls = server_plan(args, ["nidA", "nidB"])
         self.assertEqual([(n, r) for n, r, _, _ in plan], [(None, "server"), ("nidB", "server_node1"), (None, "proxy")])
-        for _, _, cmd, _ in plan[:2]:
+        for _, _, cmd, env in plan[:2]:
+            self.assertNotIn("NCCL_NET", env)
             self.assertNotIn("--data-parallel-size", cmd)
             self.assertEqual(cmd[cmd.index("--port") + 1], "8100")
         self.assertIn("http://nidB:8100", plan[2][2])

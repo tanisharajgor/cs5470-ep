@@ -58,6 +58,25 @@ GPUS_PER_NODE = 4
 DP_RPC_PORT = 13345     # C4: head node's data-parallel RPC port
 REPLICA_PORT = 8100     # C5: each replica's own port (TPU: 8100 and 8101); the proxy listens on --port
 
+# GPU C4: NCCL over Slingshot (docs/gpu/c4.md). The env's pip NCCL has no libfabric plugin and
+# silently falls back to TCP sockets (~3.4x slower C4), so borrow NERSC's aws-ofi-nccl plugin.
+# It links libcudart.so.12 (the env is CUDA 13), hence the CUDA 12 runtime dir. Graph/local buffer
+# registration must be off, or CUDA graph capture fails (cudaErrorStreamCaptureInvalidated).
+# NCCL_NET makes a missing plugin fail at startup instead of falling back. C5 never crosses nodes.
+# Override any of these with --server-env (e.g. NCCL_NET=Socket reproduces the TCP baseline).
+NERSC_OFI_PLUGIN = "/global/common/software/nersc9/nccl/2.24.3/plugin/lib"
+NERSC_CUDA12_RT = "/opt/nvidia/hpc_sdk/Linux_x86_64/25.5/cuda/12.9/targets/x86_64-linux/lib"
+GPU_C4_NCCL_ENV = {
+    "NCCL_NET": "AWS Libfabric", "NCCL_SOCKET_IFNAME": "hsn", "NCCL_NET_GDR_LEVEL": "PHB",
+    "FI_CXI_DISABLE_HOST_REGISTER": "1", "FI_CXI_RDZV_THRESHOLD": "0",
+    "NCCL_GRAPH_REGISTER": "0", "NCCL_LOCAL_REGISTER": "0",
+}
+
+
+def gpu_c4_env():
+    ld = os.environ.get("LD_LIBRARY_PATH", "")
+    return {"LD_LIBRARY_PATH": f"{NERSC_OFI_PLUGIN}:{NERSC_CUDA12_RT}" + (f":{ld}" if ld else ""), **GPU_C4_NCCL_ENV}
+
 # TPU C6: the alternate all-to-all path on TPU is tpu-inference's fused EP MoE kernel instead of
 # the default GMM EP kernel. Layout is C3 (TP attention + EP experts) on 4 or 8 chips.
 FUSED_EP_ENV = {"USE_FUSED_EP_MOE_V2": "1"}
@@ -69,7 +88,7 @@ TPU_C4_LAYOUTS = {
 }
 # TPU C5: two 4-chip processes on one v6e-8 host. Each process sees only its chips and forms
 # its own 2x2 slice (libtpu multi-process env vars). Verify the split on the first run (see
-# docs/c5-tpu.md): each server log should list 4 devices.
+# docs/tpu/c5.md): each server log should list 4 devices.
 TPU_C5_CHIPS = ["0,1,2,3", "4,5,6,7"]
 TPU_C5_ENV = {"TPU_CHIPS_PER_PROCESS_BOUNDS": "2,2,1", "TPU_PROCESS_BOUNDS": "1,1,1"}
 
@@ -182,6 +201,7 @@ def server_plan(args, nodes):
         return tpu_server_plan(args, base, extra, env)
     head, worker = nodes[0], nodes[1]
     if args.config == "C4":
+        env = {**gpu_c4_env(), **args.server_env}
         # One server over both nodes: each DP rank is TP=4 inside a node; EP = TP x DP = 8.
         dp = ["--tensor-parallel-size", str(GPUS_PER_NODE), "--enable-expert-parallel",
               "--data-parallel-size", "2", "--data-parallel-size-local", "1",
@@ -376,7 +396,7 @@ def main():
     if args.platform == "gpu" and socket.gethostname().startswith("login"):
         sys.exit("this is a login node; run inside `salloc` on a compute node (nid...)")
     if args.workload != "decode" and not Path(args.dataset_path).exists():
-        sys.exit(f"dataset not found: {args.dataset_path} (see docs/setup-{args.platform}.md)")
+        sys.exit(f"dataset not found: {args.dataset_path} (see docs/{args.platform}/setup.md)")
 
     logs = out_dir / "logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -411,7 +431,7 @@ def main():
         for _, proc, _ in reversed(procs):  # proxy first, then the servers
             stop_server(proc)
     print(f"done; results in {out_dir}. Plot: python analysis/plot_throughput.py")
-    print("CCL-Bench: export this run in the separate Python 3.12 analysis environment; see docs/ccl-bench.md")
+    print("CCL-Bench: export this run in the separate Python 3.12 analysis environment; see docs/analysis/ccl-bench.md")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 # GPU setup (Perlmutter, 4x A100 40GB)
 
 One-time setup and per-session steps shared by every GPU config. After this,
-follow any config doc, in any order: [C1](c1-gpu.md) · [C2](c2-gpu.md) · [C3](c3-gpu.md) · [C4](c4-gpu.md) · [C5](c5-gpu.md).
-TPU counterpart: [setup-tpu.md](setup-tpu.md).
+follow any config doc, in any order: [C1](c1.md) · [C2](c2.md) · [C3](c3.md) · [C4](c4.md) · [C5](c5.md).
+TPU counterpart: [tpu/setup.md](../tpu/setup.md).
 
-Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../workloads/sharegpt/README.md)
+Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../../workloads/sharegpt/README.md)
 
 Run all commands from the repo root. Results go to `results/<platform>/<run>/`; the sweep JSONs are committed, logs are not (see `.gitignore`).
 
@@ -94,7 +94,7 @@ salloc -N 1 -C "gpu&hbm40g" --gpus-per-node 4 -q interactive -t 04:00:00 -A m499
 ```
 Start tmux **before** `salloc`: if the shell that ran `salloc` disconnects, Slurm releases the node and kills the run. Detach with Ctrl+B then D; reattach with `ssh <that login node>` and `tmux attach -t run`. Start long runs with `nohup python -u ... > run.log 2>&1 &` so they also survive the shell. C4/C5 need `-N 2`. Ask for only the time you need (`-t 01:30:00` for one sweep); NERSC charges for the whole allocation.
 
-After `salloc` lands you on the compute node, re-run the "every new shell" lines. If you start the server by hand (as in [C1](c1-gpu.md)), open a second terminal on the same node for the client (`ssh <nodename>` from a login node; `hostname` on the first shell shows it), as in HW2: shell 1 = server, shell 2 = benchmark client. `scripts/run_workload.py` needs only one shell.
+After `salloc` lands you on the compute node, re-run the "every new shell" lines. If you start the server by hand (as in [C1](c1.md)), open a second terminal on the same node for the client (`ssh <nodename>` from a login node; `hostname` on the first shell shows it), as in HW2: shell 1 = server, shell 2 = benchmark client. `scripts/run_workload.py` needs only one shell.
 
 ## 3. MoE kernel tuning (once per team, not per person)
 vLLM has no tuned fused-MoE config for Qwen3-30B-A3B on A100-40GB and falls back to defaults (`Using default MoE config` in the server log). One person tunes all expert layouts and commits the JSONs; everyone else just `git pull`s.
@@ -125,7 +125,7 @@ realpath results/gpu/<run>        # on Perlmutter, prints the absolute path
 mkdir -p results/gpu
 scp -r <user>@perlmutter.nersc.gov:<absolute path> results/gpu/
 ```
-Copy the full folder (`run_meta.json`, every `c<C>_r<R>.json`, `logs/`), not terminal summaries. Then follow the "Analyze" section of the config doc and [ccl-bench.md](ccl-bench.md).
+Copy the full folder (`run_meta.json`, every `c<C>_r<R>.json`, `logs/`), not terminal summaries. Then follow the "Analyze" section of the config doc and [ccl-bench.md](../analysis/ccl-bench.md).
 
 ## After the run
 1. `python analysis/card_stats.py results/gpu/<run>/c16_r0.json`, then paste the table into workloads/sharegpt/README.md section 3 and fill `input_len` / `output_len` in the YAMLs
