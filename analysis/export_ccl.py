@@ -108,7 +108,7 @@ def export(source, out, card_path, *, demo=False, config=None, platform=None, de
         workload["model"].update(model_family=model.split("/")[-1], phase="serving", iteration=1, granularity="request")
         workload["data"].update(batch_size=None, input_len=None, output_len=None)
         serve = meta.get("server_cmd") or []
-        if "--max-model-len" in serve:  # e.g. tracelab-long runs at 16384, not the card's 4096
+        if "--max-model-len" in serve:  # e.g. tracelab runs at 32768, not the card's 4096
             workload["data"]["seq_len"] = int(serve[serve.index("--max-model-len") + 1])
         if not demo:
             good = [i for i, error in enumerate(data["errors"]) if not error]

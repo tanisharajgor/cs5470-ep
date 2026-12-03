@@ -112,18 +112,16 @@ WORKLOADS = {
     "prefill": SHAREGPT + ["--sharegpt-output-len", "1"],                  # prefill-only
     "decode": ["--dataset-name", "random", "--random-input-len", "128",    # decode-only
                "--random-output-len", "1024"],
-    # TraceLab coding-agent rounds (workloads/tracelab/README.md): real (new input, output) length
-    # pairs, prompts built by scripts/make_tracelab_prompts.py; output length per request.
+    # TraceLab coding-agent rounds (workloads/tracelab/README.md): full-context prompts up to 32k
+    # tokens from scripts/prepare_tracelab.py, each with its real output length (prefill-heavy).
     "tracelab": ["--dataset-name", "custom", "--dataset-path", "{dataset_path}",
                  "--custom-output-len", "-1", "--skip-chat-template"],
-    # Same, with each round's full context cut to a 16k window (prefill-heavy; the one we run).
-    "tracelab-long": ["--dataset-name", "custom", "--dataset-path", "{dataset_path}",
-                      "--custom-output-len", "-1", "--skip-chat-template"],
 }
-# Per-workload changes to SERVER_FLAGS and to the default sweep. tracelab-long needs 16k contexts;
-# each request holds ~1.6 GB of KV cache, so 4x A100-40GB fits only ~50 at once: sweep 32..4.
-WORKLOAD_SERVER = {"tracelab-long": {"--max-model-len": "16384"}}
-WORKLOAD_CONCURRENCY = {"tracelab-long": [32, 16, 8, 4]}
+# Per-workload changes to SERVER_FLAGS and to the default sweep. TraceLab prompts reach 32k tokens;
+# each request holds ~2 GB of KV cache on average, so 4x A100-40GB serves only ~40 at once and
+# throughput is flat from c16 up (C1 data): sweep 64..4 instead of 256..1 (c1 alone takes ~25 min).
+WORKLOAD_SERVER = {"tracelab": {"--max-model-len": "32768"}}
+WORKLOAD_CONCURRENCY = {"tracelab": [64, 32, 16, 8, 4]}
 
 # Server settings shared by every run (workloads/sharegpt/README.md section 6).
 SERVER_FLAGS = ["--max-model-len", "4096", "--max-num-seqs", "256",
@@ -134,12 +132,11 @@ ROOT = Path(__file__).resolve().parents[1]  # repo root; results always land in 
 # Perlmutter keeps data on $PSCRATCH; the TPU VM has no scratch, so default to ~/data there.
 DATA_DIR = os.path.join(os.environ.get("PSCRATCH", os.path.expanduser("~")), "data")
 DEFAULT_DATASET = os.path.join(DATA_DIR, "ShareGPT_V3_unfiltered_cleaned_split.json")
-DEFAULT_DATASETS = {"tracelab": os.path.join(DATA_DIR, "tracelab_prompts.jsonl"),  # else ShareGPT
-                    "tracelab-long": os.path.join(DATA_DIR, "tracelab_long_prompts.jsonl")}
+DEFAULT_DATASETS = {"tracelab": os.path.join(DATA_DIR, "tracelab_500.jsonl")}  # else ShareGPT
 
 
 def server_flags(workload):
-    """SERVER_FLAGS with this workload's overrides (e.g. tracelab-long's --max-model-len 16384)."""
+    """SERVER_FLAGS with this workload's overrides (e.g. tracelab's --max-model-len 32768)."""
     flags = list(SERVER_FLAGS)
     for flag, value in WORKLOAD_SERVER.get(workload, {}).items():
         flags[flags.index(flag) + 1] = value
@@ -154,7 +151,7 @@ def parse_args(argv=None):
     p.add_argument("--model", default="Qwen/Qwen3-30B-A3B")
     p.add_argument("--workload", default="sharegpt", choices=sorted(WORKLOADS))
     p.add_argument("--dataset-path", help="default: $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json "
-                                         "(tracelab[-long]: $PSCRATCH/data/tracelab[_long]_prompts.jsonl)")
+                                         "(tracelab: $PSCRATCH/data/tracelab_500.jsonl)")
     p.add_argument("--concurrency", type=int, nargs="+",
                    help="sweep points, run in this order (default: 256 128 ... 1, high to low; with --profile: 64)")
     p.add_argument("--num-prompts", type=int, default=500)
@@ -500,8 +497,8 @@ def main():
     if args.profile and not find_nsys():
         sys.exit(f"nsys not found on PATH or at {NSYS_HPC_SDK_GLOB}; see docs/gpu/profiling.md")
     if args.workload != "decode" and not Path(args.dataset_path).exists():
-        hint = ("scripts/make_tracelab_prompts.py" + (" --variant new" if args.workload == "tracelab" else "")
-                if args.workload.startswith("tracelab") else f"docs/{args.platform}/setup.md")
+        hint = ("scripts/prepare_tracelab.py (see workloads/tracelab/README.md)" if args.workload == "tracelab"
+                else f"docs/{args.platform}/setup.md")
         sys.exit(f"dataset not found: {args.dataset_path} (see {hint})")
 
     logs = out_dir / "logs"

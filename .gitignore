@@ -3,7 +3,6 @@
 !trace_collection/**/*.json
 !configs/moe_tuning/*.json
 !results/model.json
-!workloads/*/*.stats.json
 
 # Benchmark results: sweep JSONs (c<C>_r<R>.json, run_meta.json) are committed;
 # logs and throwaway smoke/test runs are not. Profiler traces stay out (use trace_url).
