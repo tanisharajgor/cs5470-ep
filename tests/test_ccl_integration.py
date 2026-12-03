@@ -111,8 +111,20 @@ class ExportTest(unittest.TestCase):
         self.assertIsNone(card["workload"]["data"]["batch_size"])
         self.assertEqual(card["metric_source"]["traces"], ["vllm_bench_serve"])
         self.assertEqual(card["Model-executor"]["model_plan_parallelization"]["tp"], 4)
+        self.assertEqual(card["workload"]["data"]["seq_len"], 4096)  # the card's value when run_meta has no server_cmd
         with self.assertRaises(ValueError):
             self.do_export()
+
+    def test_seq_len_from_server_cmd(self):
+        import yaml
+        meta = json.loads((self.source / "run_meta.json").read_text())
+        meta["args"]["workload"] = "tracelab-long"
+        meta["server_cmd"] = ["vllm", "serve", "Qwen/Qwen3-30B-A3B", "--max-model-len", "16384"]
+        (self.source / "run_meta.json").write_text(json.dumps(meta))
+        rows = self.do_export()
+        card = yaml.safe_load((self.root / "export" / rows[0]["artifact"] / "workload.yaml").read_text())
+        self.assertEqual(card["workload"]["data"]["seq_len"], 16384)
+        self.assertEqual(card["workload"]["data"]["dataset"], "tracelab-long")
 
     def test_c2_c3_layouts(self):
         import yaml

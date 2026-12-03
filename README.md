@@ -21,6 +21,8 @@ analysis/export_ccl.py      validated CCL-Bench export; preview_ccl.py dashboard
 analysis/nsys_breakdown.py  GPU time breakdown (comm / MoE / attention) + CCL-Bench nsys metrics from --profile nsys runs
 analysis/card_stats.py      input/output length stats for the workload description
 workloads/sharegpt/         ShareGPT workload description (lengths, arrival pattern, flags)
+workloads/tracelab/         TraceLab coding-agent workloads (prefill-heavy): sampled lengths, sampler, description
+scripts/make_tracelab_prompts.py  builds TraceLab prompt files on Perlmutter (exact token lengths)
 trace_collection/           CCL-Bench workload cards (one YAML per run)
 results/                    results/<platform>/<run>/{run_meta.json, c<C>_r<R>.json} committed; logs/ ignored
 figures/, build/ (ignored)  generated plots and CCL-Bench exports
@@ -43,6 +45,27 @@ server flags, run command, result folder, status, and CCL-Bench export/plots.
 No TPU sweep has been run yet. The TPU scripts are dry-run tested only (see each TPU doc's status row).
 
 All runs so far: ShareGPT, 500 prompts per point, one repeat; concurrency 1–256 for C1–C3, 8–256 for C4/C5.
+
+## Workloads
+
+Every config can run every workload. Pick one with `--workload`. Model, server settings and metrics stay the same (except where the table says otherwise), so the only thing that changes is the requests. Each workload has a description card with the full details.
+
+| `--workload` | What the requests are | Input : output tokens | Mean input / output | Server, sweep | Status |
+|---|---|---|---|---|---|
+| `sharegpt` (default) | Real chat: first user turn of ShareGPT conversations, output length = the first reply's length | **0.94** (decode-leaning) | 207 / 220 | `--max-model-len 4096`, c256 … c1 | GPU C1–C5 done |
+| `tracelab-long` | Real coding-agent rounds (Claude Code / Codex) from TraceLab: each round's full context, cut to the last ~16k tokens, with its real output length | **29.8** (prefill-heavy) | 15,398 / 517 | `--max-model-len 16384`, c32 … c4 | Ready, not run |
+| `tracelab` (optional) | The same TraceLab rounds, but only the tokens newly appended that round | 2.77 | 944 / 340 | as ShareGPT | Ready, not run |
+| `prefill`, `decode` | Phase isolation: ShareGPT prompts with 1 output token; random 128-token prompts with 1,024 output tokens | ∞ / ≈ 0.13 | | as ShareGPT | Not run |
+
+**How they're made:**
+- **ShareGPT** ([card](workloads/sharegpt/README.md)): vLLM's built-in ShareGPT sampler takes the first human turn of each conversation as the prompt and the length of the first assistant turn as the output length. It drops prompts over 1,024 tokens or totals over 2,048, and uses 500 prompts with seed 0. Outputs are forced to exactly that length with `--ignore-eos`, so GPU and TPU generate the same tokens.
+- **TraceLab** ([card](workloads/tracelab/README.md)): the trace has token counts but no text. So, in two steps:
+  1. [`workloads/tracelab/make_lengths.py`](workloads/tracelab/make_lengths.py) samples 500 real rounds (seed 0) into a committed list of (input, output) lengths. For `tracelab-long`, the input is the round's full context cut to fit 16k. For `tracelab`, it's the newly appended tokens only.
+  2. [`scripts/make_tracelab_prompts.py`](scripts/make_tracelab_prompts.py) runs once on Perlmutter and turns each length into a prompt of exactly that many Qwen3 tokens, using ShareGPT text as filler. vLLM's custom dataset mode (`--dataset-name custom --custom-output-len -1`) then sends each prompt and forces its real output length.
+
+  The long variant models an agent turn on a prefix-cache miss, where the whole recent conversation must be prefilled. The new-tokens variant models a cache hit.
+
+To run TraceLab: `python scripts/make_tracelab_prompts.py` once (it writes `$PSCRATCH/data/tracelab_long_prompts.jsonl`), then `python scripts/run_workload.py --config C3 --workload tracelab-long`. On the first run, do the output-length check in the [card](workloads/tracelab/README.md#5-how-to-run).
 
 ## Quick start (Perlmutter compute node or TPU VM, env active)
 ```bash

@@ -112,7 +112,18 @@ WORKLOADS = {
     "prefill": SHAREGPT + ["--sharegpt-output-len", "1"],                  # prefill-only
     "decode": ["--dataset-name", "random", "--random-input-len", "128",    # decode-only
                "--random-output-len", "1024"],
+    # TraceLab coding-agent rounds (workloads/tracelab/README.md): real (new input, output) length
+    # pairs, prompts built by scripts/make_tracelab_prompts.py; output length per request.
+    "tracelab": ["--dataset-name", "custom", "--dataset-path", "{dataset_path}",
+                 "--custom-output-len", "-1", "--skip-chat-template"],
+    # Same, with each round's full context cut to a 16k window (prefill-heavy; the one we run).
+    "tracelab-long": ["--dataset-name", "custom", "--dataset-path", "{dataset_path}",
+                      "--custom-output-len", "-1", "--skip-chat-template"],
 }
+# Per-workload changes to SERVER_FLAGS and to the default sweep. tracelab-long needs 16k contexts;
+# each request holds ~1.6 GB of KV cache, so 4x A100-40GB fits only ~50 at once: sweep 32..4.
+WORKLOAD_SERVER = {"tracelab-long": {"--max-model-len": "16384"}}
+WORKLOAD_CONCURRENCY = {"tracelab-long": [32, 16, 8, 4]}
 
 # Server settings shared by every run (workloads/sharegpt/README.md section 6).
 SERVER_FLAGS = ["--max-model-len", "4096", "--max-num-seqs", "256",
@@ -121,8 +132,18 @@ SERVER_FLAGS = ["--max-model-len", "4096", "--max-num-seqs", "256",
 ROOT = Path(__file__).resolve().parents[1]  # repo root; results always land in ROOT/results
 
 # Perlmutter keeps data on $PSCRATCH; the TPU VM has no scratch, so default to ~/data there.
-DEFAULT_DATASET = os.path.join(os.environ.get("PSCRATCH", os.path.expanduser("~")), "data",
-                               "ShareGPT_V3_unfiltered_cleaned_split.json")
+DATA_DIR = os.path.join(os.environ.get("PSCRATCH", os.path.expanduser("~")), "data")
+DEFAULT_DATASET = os.path.join(DATA_DIR, "ShareGPT_V3_unfiltered_cleaned_split.json")
+DEFAULT_DATASETS = {"tracelab": os.path.join(DATA_DIR, "tracelab_prompts.jsonl"),  # else ShareGPT
+                    "tracelab-long": os.path.join(DATA_DIR, "tracelab_long_prompts.jsonl")}
+
+
+def server_flags(workload):
+    """SERVER_FLAGS with this workload's overrides (e.g. tracelab-long's --max-model-len 16384)."""
+    flags = list(SERVER_FLAGS)
+    for flag, value in WORKLOAD_SERVER.get(workload, {}).items():
+        flags[flags.index(flag) + 1] = value
+    return flags
 
 
 def parse_args(argv=None):
@@ -132,7 +153,8 @@ def parse_args(argv=None):
     p.add_argument("--devices", type=int, help="GPUs / TPU chips to use (default 4; C4/C5: 8)")
     p.add_argument("--model", default="Qwen/Qwen3-30B-A3B")
     p.add_argument("--workload", default="sharegpt", choices=sorted(WORKLOADS))
-    p.add_argument("--dataset-path", default=DEFAULT_DATASET)
+    p.add_argument("--dataset-path", help="default: $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json "
+                                         "(tracelab[-long]: $PSCRATCH/data/tracelab[_long]_prompts.jsonl)")
     p.add_argument("--concurrency", type=int, nargs="+",
                    help="sweep points, run in this order (default: 256 128 ... 1, high to low; with --profile: 64)")
     p.add_argument("--num-prompts", type=int, default=500)
@@ -155,8 +177,11 @@ def parse_args(argv=None):
                    help="prompts per profiled window (default: the window's concurrency, at least 16)")
     p.add_argument("--dry-run", action="store_true", help="print the commands without running anything")
     args = p.parse_args(argv)
+    if args.dataset_path is None:
+        args.dataset_path = DEFAULT_DATASETS.get(args.workload, DEFAULT_DATASET)
     if args.concurrency is None:
-        args.concurrency = [64] if args.profile else [256, 128, 64, 32, 16, 8, 4, 2, 1]
+        args.concurrency = ([64] if args.profile else
+                            WORKLOAD_CONCURRENCY.get(args.workload, [256, 128, 64, 32, 16, 8, 4, 2, 1]))
     if args.profile:
         if args.platform != "gpu":
             p.error("--profile nsys is GPU only; on TPU use scripts/profile_tpu.py")
@@ -194,7 +219,7 @@ def multi_node(args):
 
 def server_cmd(args):
     layout = CONFIGS["C3" if args.config == "C6" else args.config](args.devices)
-    return (["vllm", "serve", args.model] + layout + SERVER_FLAGS
+    return (["vllm", "serve", args.model] + layout + server_flags(args.workload)
             + ["--port", str(args.port)] + shlex.split(args.extra_server_args))
 
 
@@ -221,7 +246,7 @@ def server_plan(args, nodes):
 
     env holds only the variables added on top of this process's environment."""
     extra = shlex.split(args.extra_server_args)
-    base = ["vllm", "serve", args.model] + SERVER_FLAGS
+    base = ["vllm", "serve", args.model] + server_flags(args.workload)
     env = {**(FUSED_EP_ENV if args.config == "C6" else {}), **args.server_env}
     if args.config not in MULTI_NODE:
         return [(None, "server", server_cmd(args), env)], [f"http://localhost:{args.port}/health"]
@@ -475,7 +500,9 @@ def main():
     if args.profile and not find_nsys():
         sys.exit(f"nsys not found on PATH or at {NSYS_HPC_SDK_GLOB}; see docs/gpu/profiling.md")
     if args.workload != "decode" and not Path(args.dataset_path).exists():
-        sys.exit(f"dataset not found: {args.dataset_path} (see docs/{args.platform}/setup.md)")
+        hint = ("scripts/make_tracelab_prompts.py" + (" --variant new" if args.workload == "tracelab" else "")
+                if args.workload.startswith("tracelab") else f"docs/{args.platform}/setup.md")
+        sys.exit(f"dataset not found: {args.dataset_path} (see {hint})")
 
     logs = out_dir / "logs"
     logs.mkdir(parents=True, exist_ok=True)

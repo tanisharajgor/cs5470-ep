@@ -1,0 +1,50 @@
+{
+  "variant": "long",
+  "eligible_rounds": 351169,
+  "truncated_to_window": 344705,
+  "sampled": 500,
+  "seed": 0,
+  "max_total": 16000,
+  "sample": {
+    "input": {
+      "mean": 15397.8,
+      "p10": 14388,
+      "p50": 15762,
+      "p90": 15954,
+      "p99": 15992,
+      "max": 15996,
+      "total": 7698917
+    },
+    "output": {
+      "mean": 517.4,
+      "p10": 46,
+      "p50": 227,
+      "p90": 1160,
+      "p99": 4000,
+      "max": 4000,
+      "total": 258677
+    },
+    "input_output_token_ratio": 29.763
+  },
+  "eligible": {
+    "input": {
+      "mean": 15428.9,
+      "p10": 14655,
+      "p50": 15771,
+      "p90": 15955,
+      "p99": 15992,
+      "max": 15996,
+      "total": 5418145426
+    },
+    "output": {
+      "mean": 487.6,
+      "p10": 45,
+      "p50": 221,
+      "p90": 1185,
+      "p99": 4000,
+      "max": 4000,
+      "total": 171246214
+    },
+    "input_output_token_ratio": 31.64
+  }
+}

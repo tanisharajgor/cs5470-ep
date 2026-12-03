@@ -22,7 +22,7 @@ Every config runs on its own: do the platform setup once, then follow any runboo
 | | [profiling.md](tpu/profiling.md) | XLA profiler windows (prefill / decode) |
 | `analysis/` | [ccl-bench.md](analysis/ccl-bench.md) | Analysis env, strict export, dashboard, Pareto plots, rebuilding every figure |
 
-Related, outside `docs/`: the workload description is [workloads/sharegpt/README.md](../workloads/sharegpt/README.md), and the CCL-Bench cards are in [trace_collection/](../trace_collection/README.md).
+Related, outside `docs/`: the workload descriptions are [workloads/sharegpt/README.md](../workloads/sharegpt/README.md) and [workloads/tracelab/README.md](../workloads/tracelab/README.md) (`--workload tracelab-long`, prefill-heavy), and the CCL-Bench cards are in [trace_collection/](../trace_collection/README.md).
 
 ## Every runbook has the same shape
 
