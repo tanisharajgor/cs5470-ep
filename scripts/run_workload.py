@@ -53,23 +53,43 @@ DP_RPC_PORT = 13345     # C4: head node's data-parallel RPC port
 REPLICA_PORT = 8100     # C5: each replica's own port; the proxy listens on --port
 
 # Workloads and phases from workloads/sharegpt/README.md, as `vllm bench serve` flags.
-SHAREGPT = ["--dataset-name", "sharegpt", "--dataset-path", "{dataset_path}"]
+SHAREGPT = [
+    "--dataset-name", "sharegpt",
+    "--dataset-path", "{dataset_path}"
+]
+
+TRACELAB = [
+    "--dataset-name", "custom",
+    "--dataset-path", "{dataset_path}",
+    "--custom-output-len", "-1",
+    "--skip-chat-template"
+]
+
 WORKLOADS = {
-    "sharegpt": SHAREGPT,                                                  # prefill + decode co-located
+    "sharegpt": SHAREGPT,  
+    "tracelab": TRACELAB,                                                # prefill + decode co-located
     "prefill": SHAREGPT + ["--sharegpt-output-len", "1"],                  # prefill-only
     "decode": ["--dataset-name", "random", "--random-input-len", "128",    # decode-only
                "--random-output-len", "1024"],
 }
 
 # Server settings shared by every run (workloads/sharegpt/README.md section 6).
-SERVER_FLAGS = ["--max-model-len", "4096", "--max-num-seqs", "256",
-                "--no-enable-prefix-caching", "--generation-config", "vllm"]
+SERVER_FLAGS = ["--max-num-seqs", "256",
+                "--no-enable-prefix-caching",
+                "--generation-config", "vllm"]
 
 ROOT = Path(__file__).resolve().parents[1]  # repo root; results always land in ROOT/results
 
 # Perlmutter keeps data on $PSCRATCH; the TPU VM has no scratch, so default to ~/data there.
 DEFAULT_DATASET = os.path.join(os.environ.get("PSCRATCH", os.path.expanduser("~")), "data",
                                "ShareGPT_V3_unfiltered_cleaned_split.json")
+
+
+DEFAULT_TRACELAB = os.path.join(
+    os.environ.get("PSCRATCH", os.path.expanduser("~")),
+    "data",
+    "tracelab_500.jsonl"
+)
 
 
 def parse_args():
@@ -79,7 +99,8 @@ def parse_args():
     p.add_argument("--devices", type=int, help="GPUs / TPU chips to use (default 4; C4/C5: 8)")
     p.add_argument("--model", default="Qwen/Qwen3-30B-A3B")
     p.add_argument("--workload", default="sharegpt", choices=sorted(WORKLOADS))
-    p.add_argument("--dataset-path", default=DEFAULT_DATASET)
+    p.add_argument("--dataset-path", default=None)
+    p.add_argument("--max-model-len", type=int, default=None)
     p.add_argument("--concurrency", type=int, nargs="+", default=[256, 128, 64, 32, 16, 8, 4, 2, 1],
                    help="sweep points, run in this order (default: high to low, fast ones first)")
     p.add_argument("--num-prompts", type=int, default=500)
@@ -93,6 +114,15 @@ def parse_args():
     p.add_argument("--extra-server-args", default="", help='extra vllm serve flags, e.g. "--all2all-backend naive"')
     p.add_argument("--dry-run", action="store_true", help="print the commands without running anything")
     args = p.parse_args()
+    if args.max_model_len is None:
+        args.max_model_len = (
+            32768 if args.workload == "tracelab" else 4096
+        )
+    if args.dataset_path is None:
+        if args.workload == "tracelab":
+            args.dataset_path = DEFAULT_TRACELAB
+        else:
+            args.dataset_path = DEFAULT_DATASET
     if args.devices is None:
         args.devices = 2 * GPUS_PER_NODE if args.config in MULTI_NODE else 4
     if args.config in MULTI_NODE:
@@ -104,8 +134,14 @@ def parse_args():
 
 
 def server_cmd(args):
-    return (["vllm", "serve", args.model] + CONFIGS[args.config](args.devices) + SERVER_FLAGS
-            + ["--port", str(args.port)] + shlex.split(args.extra_server_args))
+    return (
+        ["vllm", "serve", args.model]
+        + CONFIGS[args.config](args.devices)
+        + SERVER_FLAGS
+        + ["--max-model-len", str(args.max_model_len)]
+        + ["--port", str(args.port)]
+        + shlex.split(args.extra_server_args)
+    )
 
 
 def host_ip(name):
@@ -129,7 +165,11 @@ def job_nodes():
 def server_plan(args, nodes):
     """[(node or None for this one, role, command)]; plus the URLs that must answer /health."""
     extra = shlex.split(args.extra_server_args)
-    base = ["vllm", "serve", args.model] + SERVER_FLAGS
+    base = (
+        ["vllm", "serve", args.model]
+        + SERVER_FLAGS
+        + ["--max-model-len", str(args.max_model_len)]
+    )
     if args.config not in MULTI_NODE:
         return [(None, "server", server_cmd(args))], [f"http://localhost:{args.port}/health"]
     head, worker = nodes[0], nodes[1]
