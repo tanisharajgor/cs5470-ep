@@ -7,14 +7,7 @@
     "workload": "sharegpt",
     "dataset_path": "/pscratch/sd/t/tr433/data/ShareGPT_V3_unfiltered_cleaned_split.json",
     "concurrency": [
-      256,
-      128,
-      64,
-      32,
-      16,
       8,
-      4,
-      2,
       1
     ],
     "num_prompts": 500,
@@ -46,13 +39,13 @@
     "--data-parallel-size-local",
     "1",
     "--data-parallel-address",
-    "128.55.67.248",
+    "128.55.65.203",
     "--data-parallel-rpc-port",
     "13345",
     "--port",
     "8000"
   ],
-  "hostname": "nid002745",
+  "hostname": "nid001213",
   "vllm": "0.33.0",
   "torch": "2.14.0+cu130",
   "cuda": "13.0",
@@ -67,12 +60,12 @@
     "NVIDIA A100-SXM4-40GB, 580.196.07"
   ],
   "nodes": [
-    "nid002745",
-    "nid002748"
+    "nid001213",
+    "nid001216"
   ],
   "server_cmds": {
     "server": {
-      "node": "nid002745",
+      "node": "nid001213",
       "cmd": [
         "vllm",
         "serve",
@@ -92,7 +85,7 @@
         "--data-parallel-size-local",
         "1",
         "--data-parallel-address",
-        "128.55.67.248",
+        "128.55.65.203",
         "--data-parallel-rpc-port",
         "13345",
         "--port",
@@ -100,7 +93,7 @@
       ]
     },
     "server_node1": {
-      "node": "nid002748",
+      "node": "nid001216",
       "cmd": [
         "vllm",
         "serve",
@@ -120,7 +113,7 @@
         "--data-parallel-size-local",
         "1",
         "--data-parallel-address",
-        "128.55.67.248",
+        "128.55.65.203",
         "--data-parallel-rpc-port",
         "13345",
         "--headless",
