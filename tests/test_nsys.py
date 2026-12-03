@@ -97,7 +97,10 @@ class NsysBreakdownTest(unittest.TestCase):
                                ("cross_device_reduce_1stage<__nv_bfloat16, 4>", "allreduce"),
                                ("ncclDevKernel_SendRecv", "alltoall"), ("ncclDevKernel_Broadcast_RING_LL", "nccl_other"),
                                ("void vllm::moe::moe_align_block_size_kernel", "moe"),
-                               ("flash_fwd_splitkv_kernel", "attention"), ("void elementwise_kernel", "other")]:
+                               ("flash_fwd_splitkv_kernel", "attention"), ("void elementwise_kernel", "other"),
+                               ("flash_fwd_splitkv_combine_kernel", "attention"),   # seen in the first C3 profile
+                               ("cross_device_reduce_1stage", "allreduce"), ("topkGating", "moe"),
+                               ("deepep::combine_kernel", "alltoall")]:
             self.assertEqual(classify(name), category, name)
 
     def test_breakdown_shares_windows_and_imbalance(self):

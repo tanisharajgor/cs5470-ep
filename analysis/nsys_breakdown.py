@@ -39,7 +39,8 @@ CCL_METRICS = ["communication_fraction", "moe_fraction", "load_imbalance_ratio",
 
 # First match wins, so the communication patterns come before the generic ones.
 CATEGORIES = [
-    ("alltoall", r"alltoall|all_to_all|sendrecv|dispatch_?kernel|combine_?kernel|pplx|deepep"),
+    # Not bare "combine": flash attention has flash_fwd_splitkv_combine_kernel.
+    ("alltoall", r"alltoall|all_to_all|sendrecv|pplx|deepep|(?<!splitkv_)(dispatch|combine)_?kernel"),
     ("allgather", r"allgather|all_gather"),
     ("reducescatter", r"reducescatter|reduce_scatter"),
     ("allreduce", r"allreduce|cross_device_reduce|custom_?all_?reduce|all_reduce"),
