@@ -37,7 +37,9 @@ Plot them with `python analysis/plot_throughput.py`.
 import argparse
 import json
 import os
+import glob
 import shlex
+import shutil
 import socket
 import subprocess
 import sys
@@ -71,6 +73,17 @@ GPU_C4_NCCL_ENV = {
     "FI_CXI_DISABLE_HOST_REGISTER": "1", "FI_CXI_RDZV_THRESHOLD": "0",
     "NCCL_GRAPH_REGISTER": "0", "NCCL_LOCAL_REGISTER": "0",
 }
+
+
+# --profile nsys: Nsight Systems around each vllm serve (docs/gpu/profiling.md). Flags from vLLM's
+# profiling guide: follow the spawned workers, trace kernels inside CUDA graphs, and record only
+# between cudaProfilerStart/Stop, which `--profiler-config.profiler cuda` calls when
+# `vllm bench serve --profile` hits /start_profile and /stop_profile (one report per window).
+NSYS_FLAGS = ["--trace=cuda,nvtx,osrt", "--trace-fork-before-exec=true", "--cuda-graph-trace=node",
+              "--capture-range=cudaProfilerApi", "--capture-range-end=repeat", "--force-overwrite=true"]
+NSYS_ENV = {"VLLM_WORKER_MULTIPROC_METHOD": "spawn"}
+NSYS_HPC_SDK_GLOB = "/opt/nvidia/hpc_sdk/Linux_x86_64/*/profilers/Nsight_Systems/bin/nsys"
+NSYS_STOP_TIMEOUT = 900  # nsys writes the report after the server exits; large windows take minutes
 
 
 def gpu_c4_env():
@@ -120,8 +133,8 @@ def parse_args(argv=None):
     p.add_argument("--model", default="Qwen/Qwen3-30B-A3B")
     p.add_argument("--workload", default="sharegpt", choices=sorted(WORKLOADS))
     p.add_argument("--dataset-path", default=DEFAULT_DATASET)
-    p.add_argument("--concurrency", type=int, nargs="+", default=[256, 128, 64, 32, 16, 8, 4, 2, 1],
-                   help="sweep points, run in this order (default: high to low, fast ones first)")
+    p.add_argument("--concurrency", type=int, nargs="+",
+                   help="sweep points, run in this order (default: 256 128 ... 1, high to low; with --profile: 64)")
     p.add_argument("--num-prompts", type=int, default=500)
     p.add_argument("--reps", type=int, default=1, help="repeats per concurrency (final runs: 3)")
     p.add_argument("--name", help="results folder name (default: <config>-<workload>-<model>-<devices><platform>)")
@@ -135,8 +148,23 @@ def parse_args(argv=None):
                    help="extra environment variables for the vllm serve process(es), recorded in run_meta.json")
     p.add_argument("--c4-layout", choices=sorted(TPU_C4_LAYOUTS),
                    help="TPU C4 only: tp8 = TP8 + EP8 (default), tp4dp2 = TP4 x DP2 + EP8 like GPU C4")
+    p.add_argument("--profile", choices=["nsys"],
+                   help="GPU: wrap each vllm serve in Nsight Systems and record one short window per "
+                        "concurrency instead of a sweep (results folder gets a -nsys suffix)")
+    p.add_argument("--profile-prompts", type=int,
+                   help="prompts per profiled window (default: the window's concurrency, at least 16)")
     p.add_argument("--dry-run", action="store_true", help="print the commands without running anything")
     args = p.parse_args(argv)
+    if args.concurrency is None:
+        args.concurrency = [64] if args.profile else [256, 128, 64, 32, 16, 8, 4, 2, 1]
+    if args.profile:
+        if args.platform != "gpu":
+            p.error("--profile nsys is GPU only; on TPU use scripts/profile_tpu.py")
+        if args.config == "C5":
+            p.error("--profile: C5's proxy would start the profiler on one replica only; profile C3 "
+                    "(each C5 replica is a C3 server)")
+    elif args.profile_prompts:
+        p.error("--profile-prompts needs --profile")
     if args.devices is None:
         args.devices = 8 if args.config in MULTI_NODE else 4
     if args.config in MULTI_NODE and args.devices != 8:
@@ -237,6 +265,39 @@ def tpu_server_plan(args, base, extra, env):
     return plan + [(None, "proxy", proxy, {})], urls + [f"http://localhost:{args.port}/health"]
 
 
+def find_nsys():
+    """nsys on PATH, else the newest one in Perlmutter's NVIDIA HPC SDK (no module load needed)."""
+    found = shutil.which("nsys") or sorted(glob.glob(NSYS_HPC_SDK_GLOB))
+    return found if isinstance(found, str) else (found[-1] if found else None)
+
+
+def profile_plan(plan, nsys_dir, nsys="nsys"):
+    """Wrap every vllm serve in the plan with nsys (reports in nsys_dir/<role>.<n>.nsys-rep)."""
+    out = []
+    for node, role, cmd, env in plan:
+        if cmd[:2] == ["vllm", "serve"]:
+            cmd = ([nsys, "profile", *NSYS_FLAGS, "--output", str(nsys_dir / role)]
+                   + cmd + ["--profiler-config.profiler", "cuda"])
+            env = {**NSYS_ENV, **env}
+        out.append((node, role, cmd, env))
+    return out
+
+
+def export_sqlite(nsys_dir, nsys="nsys"):
+    """nsys export each report to SQLite (what CCL-Bench's nsys metrics read). Best effort."""
+    reports = sorted(nsys_dir.glob("*.nsys-rep"))
+    if not reports:
+        print(f"WARNING: no .nsys-rep in {nsys_dir}; check logs/server*.log for nsys errors")
+    for rep in reports:
+        sqlite = rep.with_suffix(".sqlite")
+        if sqlite.exists():
+            continue
+        cmd = [nsys, "export", "--type", "sqlite", "--force-overwrite", "true", "--output", str(sqlite), str(rep)]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        print(f"{'exported' if result.returncode == 0 else 'EXPORT FAILED'}: {sqlite.name}"
+              + ("" if result.returncode == 0 else f"\n{result.stdout[-500:]}{result.stderr[-500:]}"))
+
+
 def launch(node, cmd, log_path, env=None):
     """Start cmd here, or on another node of the allocation via srun (inherits this env, plus env)."""
     if node:
@@ -250,7 +311,7 @@ def launch(node, cmd, log_path, env=None):
     return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, **(env or {})})
 
 
-def bench_cmd(args, concurrency, num_prompts, out_dir=None, filename=None):
+def bench_cmd(args, concurrency, num_prompts, out_dir=None, filename=None, profile=False):
     workload = [a.format(dataset_path=args.dataset_path) for a in WORKLOADS[args.workload]]
     cmd = (["vllm", "bench", "serve", "--backend", "vllm", "--model", args.model,
             "--endpoint", "/v1/completions", "--port", str(args.port)] + workload
@@ -258,7 +319,17 @@ def bench_cmd(args, concurrency, num_prompts, out_dir=None, filename=None):
               "--request-rate", "inf", "--max-concurrency", str(concurrency)])
     if out_dir:
         cmd += ["--save-result", "--save-detailed", "--result-dir", str(out_dir), "--result-filename", filename]
+    if profile:
+        cmd += ["--profile"]
     return cmd
+
+
+def points(args, out_dir):
+    """[(concurrency, num_prompts, filename, profile)] in run order. Profiled windows are saved as
+    profile_c<C>.json, which the sweep plots and the CCL-Bench serving export never read."""
+    if args.profile:
+        return [(c, args.profile_prompts or max(c, 16), f"profile_c{c}.json", True) for c in args.concurrency]
+    return [(c, args.num_prompts, f"c{c}_r{rep}.json", False) for c in args.concurrency for rep in range(args.reps)]
 
 
 class Tee:
@@ -310,11 +381,11 @@ def wait_for_servers(procs, urls, timeout):
     sys.exit(f"not ready after {timeout}s: {pending[0]}; see logs/")
 
 
-def stop_server(proc):
+def stop_server(proc, timeout=60):
     if proc.poll() is None:
         proc.terminate()
         try:
-            proc.wait(timeout=60)
+            proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
@@ -369,8 +440,12 @@ def main():
         args.startup_timeout = 3600 if args.platform == "tpu" else 1200
     model_slug = args.model.split("/")[-1].lower()
     layout_tag = f"-{args.c4_layout}" if args.c4_layout not in (None, "tp8") else ""
-    name = args.name or f"{args.config}{layout_tag}-{args.workload}-{model_slug}-{args.devices}{args.platform}"
+    name = args.name or (f"{args.config}{layout_tag}-{args.workload}-{model_slug}-{args.devices}{args.platform}"
+                         + ("-nsys" if args.profile else ""))
     out_dir = ROOT / "results" / args.platform / name
+    # Nsight reports are large: keep them on $PSCRATCH (home quota is small), linked as <run>/nsys.
+    scratch = os.environ.get("PSCRATCH")
+    nsys_dir = Path(scratch) / "cs5470-nsys" / name if scratch else out_dir / "nsys"
     nodes = job_nodes() if multi_node(args) else []
     if multi_node(args) and len(nodes) != 2:
         if not args.dry_run:
@@ -380,26 +455,35 @@ def main():
     elif multi_node(args) and nodes[0] != socket.gethostname().split(".")[0] and not args.dry_run:
         sys.exit(f"run this from one of the job's nodes ({', '.join(nodes)}), not {socket.gethostname()}")
     plan, health_urls = server_plan(args, nodes)
+    nsys = (find_nsys() or "nsys") if args.profile else None
+    if args.profile:
+        plan = profile_plan(plan, nsys_dir, nsys)
     serve = plan[0][2]
 
     if args.dry_run:
         for node, role, cmd, env in plan:
-            env_str = "".join(f"{k}={v} " for k, v in env.items())
+            env_str = "".join(f"{k}={shlex.quote(v)} " for k, v in env.items())
             print(f"{role} ({node or 'this node'}): {env_str}{shlex.join(cmd)}")
         if not args.no_warmup:
             print("warmup:", shlex.join(bench_cmd(args, 16, 50)))
-        for c in args.concurrency:
-            for rep in range(args.reps):
-                print(f"c={c} r={rep}:", shlex.join(bench_cmd(args, c, args.num_prompts, out_dir, f"c{c}_r{rep}.json")))
+        for c, n, filename, profile in points(args, out_dir):
+            print(f"{filename}:", shlex.join(bench_cmd(args, c, n, out_dir, filename, profile)))
         return
 
     if args.platform == "gpu" and socket.gethostname().startswith("login"):
         sys.exit("this is a login node; run inside `salloc` on a compute node (nid...)")
+    if args.profile and not find_nsys():
+        sys.exit(f"nsys not found on PATH or at {NSYS_HPC_SDK_GLOB}; see docs/gpu/profiling.md")
     if args.workload != "decode" and not Path(args.dataset_path).exists():
         sys.exit(f"dataset not found: {args.dataset_path} (see docs/{args.platform}/setup.md)")
 
     logs = out_dir / "logs"
     logs.mkdir(parents=True, exist_ok=True)
+    if args.profile:
+        nsys_dir.mkdir(parents=True, exist_ok=True)
+        link = out_dir / "nsys"
+        if nsys_dir != link and not link.exists():
+            link.symlink_to(nsys_dir)
     sys.stdout = Tee(sys.stdout, logs / "driver.log")
     meta = {"args": vars(args), "server_cmd": serve, "server_env": plan[0][3], **versions(args.platform)}
     if len(plan) > 1:
@@ -419,17 +503,21 @@ def main():
         if not args.no_warmup:
             print("warm-up (50 prompts, c=16, not saved)")
             run_logged(bench_cmd(args, 16, 50), logs / "warmup.log")
-        for c in args.concurrency:
-            for rep in range(args.reps):
-                filename = f"c{c}_r{rep}.json"
-                if args.skip_existing and (out_dir / filename).exists():
-                    print(f"skip {filename} (exists)")
-                    continue
-                print(f"=== c={c} rep={rep}")
-                run_logged(bench_cmd(args, c, args.num_prompts, out_dir, filename), logs / f"c{c}_r{rep}.log")
+        for c, n, filename, profile in points(args, out_dir):
+            if args.skip_existing and (out_dir / filename).exists():
+                print(f"skip {filename} (exists)")
+                continue
+            print(f"=== {filename} (c={c}, {n} prompts{', profiled' if profile else ''})")
+            run_logged(bench_cmd(args, c, n, out_dir, filename, profile), logs / filename.replace(".json", ".log"))
     finally:
+        if args.profile:
+            print(f"stopping servers; nsys writes its reports now (up to {NSYS_STOP_TIMEOUT // 60} min)")
         for _, proc, _ in reversed(procs):  # proxy first, then the servers
-            stop_server(proc)
+            stop_server(proc, NSYS_STOP_TIMEOUT if args.profile else 60)
+    if args.profile:
+        export_sqlite(nsys_dir, nsys)
+        print(f"done; Nsight reports in {nsys_dir}. Analyze on the laptop: python analysis/nsys_breakdown.py {out_dir}")
+        return
     print(f"done; results in {out_dir}. Plot: python analysis/plot_throughput.py")
     print("CCL-Bench: export this run in the separate Python 3.12 analysis environment; see docs/analysis/ccl-bench.md")
 

@@ -16,7 +16,7 @@ Every config runs on its own: do the platform setup once, then follow any runboo
 | `gpu/` | [setup.md](gpu/setup.md) | Conda env, node allocation (tmux + `salloc`), MoE kernel tuning, copying results off |
 | | [c1.md](gpu/c1.md) · [c2.md](gpu/c2.md) · [c3.md](gpu/c3.md) | 4-GPU configs, one node |
 | | [c4.md](gpu/c4.md) · [c5.md](gpu/c5.md) | 8-GPU configs, two nodes. **c4.md** covers NCCL over Slingshot, which every cross-node run needs |
-| | [profiling.md](gpu/profiling.md) | Nsight trace collection (not yet validated) |
+| | [profiling.md](gpu/profiling.md) | Nsight Systems profiles (`--profile nsys`) → GPU time breakdown + CCL-Bench nsys metrics. Not yet run on Perlmutter |
 | `tpu/` | [setup.md](tpu/setup.md) | Requesting the VM, install, copy-off before it expires, teardown |
 | | [c1.md](tpu/c1.md) … [c6.md](tpu/c6.md) | Same configs on v6e-4 / v6e-8; C6 is the fused EP MoE kernel |
 | | [profiling.md](tpu/profiling.md) | XLA profiler windows (prefill / decode) |

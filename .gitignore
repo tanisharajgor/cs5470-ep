@@ -16,6 +16,7 @@ results/tpu/*
 !results/tpu/*/
 results/*/*smoke*/
 results/*/*/logs/
+results/*/*/nsys
 !results/*/*/*.json
 *.log
 slurm-*.out

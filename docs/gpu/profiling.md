@@ -1,224 +1,75 @@
-# GPU profiling follow-up (Perlmutter)
+# GPU profiling with Nsight Systems (Perlmutter)
 
-**Status: documented collection procedure, not GPU-tested by this integration.**
-The commands follow vLLM 0.33.0's profiler API. They need validation on a compute
-node with the team's actual vLLM/CUDA environment. Do not claim profiler metrics
-or a successful capture until worker JSON files contain GPU kernel events.
+**Status (2026-12-03): built and unit-tested (runner plan, analysis on a synthetic nsys SQLite, CCL-Bench nsys metrics), not yet run on Perlmutter.** The first real run is also the validation: do the checks in [step 3](#3-check-the-capture) before trusting any number.
 
-This is separate from the validated [serving-results runbook](../analysis/ccl-bench.md).
-Existing unprofiled C1 results remain the throughput baseline. Profiling affects
-timing, and the capped trace below samples execution rather than covering the
-whole benchmark. It is not a substitute for the concurrency sweep.
+The sweeps show *what* each layout achieves (the Pareto curves). Profiles show *why*: how much GPU time goes to the expert all-to-all (dispatch/combine), TP all-reduce, the MoE kernels and attention, and whether some GPUs wait on others. This is the "breakdown" half of the proposal. Profiling slows the server down, so its windows are short and kept apart from the sweep results.
 
-## 1. Allocate and prepare
+| What to profile | Why |
+|---|---|
+| **C3** (EP=4 in one node, NVLink) | The EP baseline; each C5 replica is a C3 server. |
+| **C4** (EP=8 across 2 nodes, Slingshot) | Explains the C4 vs. C5 gap: how much of each step is cross-node communication. |
+| C1 (TP only, optional) | No-EP baseline: what the step looks like without dispatch/combine. |
+| C2 (optional) | Pure EP with data-parallel attention. |
 
-From a Perlmutter login node:
+C5 can't be profiled directly: its proxy would start the profiler on one replica only. Profile C3 instead. Use the same concurrency for every config (default **c64**, decode-heavy, all configs well loaded). Add `--concurrency 64 8` for a lightly loaded window as well.
 
-```bash
-salloc -N 1 -C "gpu&hbm40g" --gpus-per-node 4 \
-  -q interactive -t 01:00:00 -A m4999
-```
+## How it works
+`run_workload.py --profile nsys` runs the normal launch, including the 2-node C4 launch and its [libfabric settings](c4.md#cross-node-traffic-nccl-over-slingshot), with three differences:
 
-Use the team's valid allocation account if it differs. On the assigned `nid...`
-node, activate the same GPU environment used for the baseline, with its existing
-scratch/cache variables (see [GPU setup](setup.md)). Do not create a
-new environment or install CPU analysis dependencies into it.
+1. Each `vllm serve` is wrapped in `nsys profile` with the flags from vLLM's profiling guide: `--trace-fork-before-exec=true` (follow the GPU worker processes), `--cuda-graph-trace=node` (see the kernels inside CUDA graphs, not one block per step), and `--capture-range=cudaProfilerApi --capture-range-end=repeat` (record only between start and stop calls). It also sets `--profiler-config.profiler cuda` and `VLLM_WORKER_MULTIPROC_METHOD=spawn`.
+2. After an unprofiled warm-up, each concurrency gets one short **profiled window**: `vllm bench serve --profile`, with as many prompts as the concurrency (at least 16; change it with `--profile-prompts`). `--profile` makes vLLM call `cudaProfilerStart`/`Stop`, so each window becomes one report per server: `server.1.nsys-rep` (and `server_node1.1.nsys-rep` on C4's second node), then `server.2...` for the next concurrency.
+3. On shutdown, nsys writes the reports (this can take minutes; the runner waits up to 15 min) and the runner exports each one to SQLite, which is what the analysis and CCL-Bench read.
 
-```bash
-cd "$WORKSPACE/cs5470-ep"
-which python
-python -c 'import vllm; print(vllm.__version__)'
-nvidia-smi
-```
+Results go to `results/gpu/<run>-nsys/`: `run_meta.json`, `profile_c<C>.json` (that window's client metrics, never mixed into sweeps or exports) and `nsys`, a link to the reports on `$PSCRATCH/cs5470-nsys/<run>/`. The reports stay out of git (`.gitignore`): they're hundreds of MB to a few GB.
 
-The remaining commands target vLLM 0.33.0. If that is not the installed version,
-check its profiler fields before launching; do not upgrade a working baseline
-environment solely for this runbook. Keep any other GPU server stopped before
-loading another model on the same devices.
-
-## 2. Start a C1 profiling server
-
-Run all subsequent collection blocks in the same shell, so the directory and
-server PID variables persist. Port 8010 is separate from the normal port 8000.
+## 1. Run (Perlmutter)
+Same allocation as the config's sweep: 1 node for C1–C3, 2 nodes for C4. About 10 minutes of startup, a few minutes per window, and up to 15 minutes of report writing, so ask for 45–60 minutes.
 
 ```bash
-export CCL_PROFILE_DIR="$PSCRATCH/traces/C1-c16-$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$CCL_PROFILE_DIR/torch"
-nvidia-smi > "$CCL_PROFILE_DIR/nvidia-smi.txt"
-python -c 'import vllm, torch; print("vllm", vllm.__version__); print("torch", torch.__version__); print("cuda", torch.version.cuda)' \
-  > "$CCL_PROFILE_DIR/versions.txt"
-
-vllm serve Qwen/Qwen3-30B-A3B \
-  --tensor-parallel-size 4 \
-  --max-model-len 4096 --max-num-seqs 256 \
-  --no-enable-prefix-caching --generation-config vllm \
-  --port 8010 \
-  --profiler-config "{
-    \"profiler\": \"torch\",
-    \"torch_profiler_dir\": \"$CCL_PROFILE_DIR/torch\",
-    \"torch_profiler_use_gzip\": false,
-    \"torch_profiler_with_stack\": false,
-    \"ignore_frontend\": true,
-    \"max_iterations\": 100
-  }" \
-  > "$CCL_PROFILE_DIR/server.log" 2>&1 &
-CCL_SERVER_PID=$!
-echo "Server PID: $CCL_SERVER_PID"
-echo "Artifacts: $CCL_PROFILE_DIR"
-tail -f "$CCL_PROFILE_DIR/server.log"
+tmux new -s prof
+salloc -N 1 -C "gpu&hbm40g" --gpus-per-node 4 -q interactive -t 01:00:00 -A m4999   # -N 2 for C4
+module load conda && conda activate $PSCRATCH/cs5470-ep
+cd ~/assignments/project-home/cs5470-ep && git pull
+python scripts/run_workload.py --config C3 --profile nsys --dry-run     # check: nsys profile ... vllm serve ... --profiler-config.profiler cuda
+nohup python -u scripts/run_workload.py --config C3 --profile nsys \
+  --dataset-path $PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json > prof_c3.log 2>&1 &
 ```
+For C4, use the same command with `--config C4` in a 2-node allocation.
 
-Wait for `Application startup complete`; Ctrl+C stops `tail`, leaving the
-background server running. If startup fails, inspect the log and stop here.
-No automatic fallback changes the profiler or model configuration.
+The runner uses `nsys` from `PATH`, or else the newest one in the NVIDIA HPC SDK (`/opt/nvidia/hpc_sdk/Linux_x86_64/*/profilers/Nsight_Systems/bin/nsys`), so no `module load` is needed. If neither exists, it stops with a message.
 
-The configuration disables frontend CPU tracing and stacks, writes uncompressed
-worker JSON, and caps collection at 100 worker iterations. This is a first
-capture to establish compatibility; assess which phases are represented before
-choosing windows for final comparisons. Keep CUDA graphs configured as in the
-baseline; graph replay can affect operator-level attribution.
-
-## 3. Warm up, then capture
-
-Verify health, then run an unprofiled warm-up:
-
+## 2. Copy the reports to your laptop
+`git pull` brings `run_meta.json` and `profile_c*.json`. The SQLite files have to be copied separately, into the same folder layout:
 ```bash
-curl -f http://127.0.0.1:8010/health
-vllm bench serve \
-  --backend vllm --model Qwen/Qwen3-30B-A3B \
-  --endpoint /v1/completions --port 8010 \
-  --dataset-name sharegpt \
-  --dataset-path "$PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json" \
-  --num-prompts 50 --seed 0 --ignore-eos \
-  --request-rate inf --max-concurrency 16 \
-  2>&1 | tee "$CCL_PROFILE_DIR/warmup.log"
+RUN=C3-sharegpt-qwen3-30b-a3b-4gpu-nsys
+mkdir -p results/gpu/$RUN/nsys
+scp "<you>@perlmutter.nersc.gov:/pscratch/sd/<first letter>/<you>/cs5470-nsys/$RUN/*.sqlite" results/gpu/$RUN/nsys/
 ```
+Use the full scratch path: run `echo $PSCRATCH` on Perlmutter to get it, because scp won't expand `$PSCRATCH` on the remote side. To open them in the Nsight Systems GUI, copy the `.nsys-rep` files too.
 
-Only proceed if warm-up succeeded. Enable pipeline error reporting, then capture:
+## 3. Check the capture
+Do this before reading anything into the numbers:
+- **Reports exist and aren't tiny:** `ls -lh results/gpu/$RUN/nsys/`. There should be one `.sqlite` per window per node, and C4 needs **both** `server.N` and `server_node1.N`. If the second node's report is missing or empty, `--profile` didn't reach that node's engine, and C4's breakdown only covers half the GPUs.
+- **Every GPU appears:** `breakdown.csv` (step 4) should have 4 rows per report (`server:0` … `server:3`).
+- **The categories are right:** read `top_kernels.csv`. The expensive kernels should be classified sensibly. EP dispatch/combine shows up as all-to-all/SendRecv, or as AllGather + ReduceScatter, depending on vLLM's all-to-all backend: check which before calling a category "EP". Anything big in `other` means a pattern is missing from `CATEGORIES` in [analysis/nsys_breakdown.py](../../analysis/nsys_breakdown.py).
+- **CUDA graphs were traced:** if the decode kernels are missing and you see `cudaGraphLaunch` instead, `--cuda-graph-trace=node` didn't take effect (it needs a recent nsys).
 
+## 4. Analyze (laptop, analysis env)
 ```bash
-set -o pipefail
-vllm bench serve \
-  --backend vllm --model Qwen/Qwen3-30B-A3B \
-  --endpoint /v1/completions --port 8010 \
-  --dataset-name sharegpt \
-  --dataset-path "$PSCRATCH/data/ShareGPT_V3_unfiltered_cleaned_split.json" \
-  --num-prompts 32 --seed 0 --ignore-eos \
-  --request-rate inf --max-concurrency 16 --profile \
-  --save-result --save-detailed \
-  --result-dir "$CCL_PROFILE_DIR" \
-  --result-filename profiled_benchmark.json \
-  2>&1 | tee "$CCL_PROFILE_DIR/client.log"
+.venv-analysis/bin/python analysis/nsys_breakdown.py \
+  results/gpu/C3-sharegpt-qwen3-30b-a3b-4gpu-nsys results/gpu/C4-sharegpt-qwen3-30b-a3b-8gpu-nsys \
+  --out figures/nsys-C3-C4 --ccl
 ```
+- `breakdown.png`: a stacked bar per config and window showing the share of GPU kernel time per category (all-to-all, AllGather, ReduceScatter, AllReduce, other NCCL, MoE, attention, GEMM, other).
+- `summary.csv`: the same per window, plus `comm_share`, `moe_share`, and `gpu_imbalance` (busiest GPU's kernel time ÷ idlest's; 1.0 means balanced).
+- `breakdown.csv`: per GPU. `top_kernels.csv`: the 25 most expensive kernels per run.
+- `--ccl`: packages each report as a CCL-Bench trace folder (the GPU card with the right TP/DP/EP and `metric_source: nsys`) and runs CCL-Bench's own nsys metrics on it: `communication_fraction`, `moe_fraction`, `load_imbalance_ratio`, `communication_ratio`. Results go to `ccl.csv`. This needs `pandas` (in `requirements-analysis.txt`) and the `../ccl-bench` checkout.
 
-Allow the stop-profile call and trace flushing to finish. Save this command
-sequence as `run.sh` with the artifacts, including any changes. The short
-profiled benchmark is not named `c16_r0.json`, so normal sweep imports cannot
-accidentally mix it into the unprofiled performance curve.
+Shares are of **total kernel time, summed over GPUs**, not wall time: kernels on different streams can overlap, so communication that overlaps compute is still counted. Report them that way.
 
-## 4. Verify capture and stop the server
+## Limits
+- **Per-layer dispatch/combine time and expert-load histograms** (tokens per expert) aren't in kernel traces. They'd need vLLM-level instrumentation (NVTX ranges or counters in the MoE layer).
+- A window samples one stretch of serving at one concurrency, under profiler overhead. Its `profile_c*.json` throughput is lower than the sweep's and must not be compared with it.
+- CCL-Bench's `compute_comm_overlap` only reads PyTorch-profiler JSON, not nsys. For that, start the server with `--profiler-config '{"profiler": "torch", "torch_profiler_dir": "...", "max_iterations": 100}'` (no nsys) and use `vllm bench serve --profile`. See [vLLM's profiling guide](https://docs.vllm.ai/en/latest/contributing/profiling/). That path isn't wired into the runner.
 
-```bash
-python - <<'PY'
-import json, os
-from pathlib import Path
-files = sorted((Path(os.environ["CCL_PROFILE_DIR"]) / "torch").rglob("*.json"))
-if not files:
-    raise SystemExit("No JSON traces: inspect server.log/client.log before continuing")
-gpu_total = 0
-for path in files:
-    data = json.loads(path.read_text())
-    events = data.get("traceEvents", [])
-    kernels = [e for e in events if "kernel" in str(e.get("cat", "")).lower()]
-    nccl = [e for e in kernels if "nccl" in str(e.get("name", "")).lower()]
-    gpu_total += len(kernels)
-    print(path.name, "events=", len(events), "GPU kernels=", len(kernels), "NCCL kernels=", len(nccl))
-if not gpu_total:
-    raise SystemExit("No GPU kernel events found; CPU-only traces are insufficient")
-print("GPU events found. Inspect worker/rank coverage and the captured time window next.")
-PY
-
-echo "$CCL_PROFILE_DIR"
-kill -TERM "$CCL_SERVER_PID"
-wait "$CCL_SERVER_PID"
-```
-
-A nonzero `wait` status after termination can be expected. Stop the server even
-if verification failed. Preserve logs for investigation. Inspect the worker
-files for all four TP ranks; CPU-only traces or missing ranks must not be
-reported as complete distributed coverage.
-
-## 5. Transfer and try upstream metrics on the analysis host
-
-Copy the entire printed directory to the laptop, keeping traces outside Git:
-
-```bash
-mkdir -p traces
-# Replace account and path with the actual capture directory:
-scp -r YOUR_NERSC_USERNAME@perlmutter.nersc.gov:/ABSOLUTE/CAPTURE/DIRECTORY traces/
-```
-
-The following preparatory example uses the separate Python 3.12 analysis
-environment and existing CCL-Bench checkout. Replace the capture-directory name.
-It creates a dedicated metric directory containing worker JSON and a card whose
-source is profiler JSON, rather than serving benchmark JSON:
-
-```bash
-export CCL_LOCAL_CAPTURE=traces/YOUR_CAPTURE_DIRECTORY
-.venv-analysis/bin/python - <<'PY'
-import os, shutil
-from pathlib import Path
-import yaml
-capture = Path(os.environ["CCL_LOCAL_CAPTURE"])
-out = capture / "ccl-metrics"
-out.mkdir(exist_ok=False)
-files = list((capture / "torch").rglob("*.json"))
-if not files:
-    raise SystemExit("No worker JSON files found")
-for index, path in enumerate(sorted(files)):
-    shutil.copy2(path, out / f"worker_{index}_{path.name}")
-card_path = next(Path("trace_collection").glob("*gpu*/*.yaml"))
-card = yaml.safe_load(card_path.read_text())
-card["description"] = "C1 TP4 ShareGPT, c=16; capped PyTorch worker profile, separate from serving sweep."
-card["workload"]["model"]["iteration"] = 1
-card["workload"]["data"].update(batch_size=None, input_len=None, output_len=None)
-card["metric_source"] = {"traces": ["json"]}
-(out / "workload.yaml").write_text(yaml.safe_dump(card, sort_keys=False))
-print(out)
-PY
-
-.venv-analysis/bin/python ../ccl-bench/tools/main.py \
-  --trace "$CCL_LOCAL_CAPTURE/ccl-metrics" --metric communication_fraction
-.venv-analysis/bin/python ../ccl-bench/tools/main.py \
-  --trace "$CCL_LOCAL_CAPTURE/ccl-metrics" --metric moe_fraction
-.venv-analysis/bin/python ../ccl-bench/tools/main.py \
-  --trace "$CCL_LOCAL_CAPTURE/ccl-metrics" --metric compute_comm_overlap
-```
-
-These upstream tool invocations are a follow-up validation step, not a promise
-of available values. Review the card's remaining hardware/model fields, the
-tool's rank-sampling rules, kernel classification, phase ranges, units, and
-missing-value behavior. `None`, `-1`, parse failures, or missing ranges do not
-establish zero overhead. Do not put profiler-derived values into `client_*`
-columns or label sampled kernel-time fractions as whole-run wall-time fractions.
-Adding these metrics to a generated dashboard still needs a separate trace-aware
-configuration/integration; `preview_ccl.py` only registers serving metrics.
-
-## Follow-up experiments and limits
-
-After one usable capture, repeat with C2 (`--data-parallel-size 4
---enable-expert-parallel`) or C3 (`--tensor-parallel-size 4
---enable-expert-parallel`), a new output directory, and the correct card/layout.
-Warm up each server independently and keep model, workload, and capture-window
-policy comparable. C1 is the TP-only baseline; EP dispatch/combine comparisons
-require an EP-enabled configuration as well.
-
-PyTorch traces can support a subset of kernel/communication metrics. Some tools
-need Nsight Systems SQLite exports or additional annotations instead. Expert
-token histograms, padding, and per-layer dispatch/combine are not guaranteed by
-this capture. No GPU metric should be claimed merely because its dashboard
-column exists.
-
-References: [vLLM profiler configuration at v0.33.0](https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/profiler.py),
-[vLLM profiling guide](https://docs.vllm.ai/en/latest/contributing/profiling/),
-[CCL-Bench metric interface and compatibility](https://github.com/cornell-sysphotonics/ccl-bench/blob/main/tools/README.md).
+References: [vLLM profiling guide](https://docs.vllm.ai/en/latest/contributing/profiling/) (Nsight Systems section), [vLLM v0.33.0 `ProfilerConfig`](https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/profiler.py), [CCL-Bench metric tools](https://github.com/cornell-sysphotonics/ccl-bench/blob/main/tools/README.md).

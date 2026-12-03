@@ -18,6 +18,7 @@ scripts/lb_proxy.py         least-loaded HTTP proxy in front of C5's two replica
 configs/moe_tuning/         tuned MoE kernel configs, shared by the whole team
 analysis/plot_throughput.py request throughput vs concurrency -> figures/
 analysis/export_ccl.py      validated CCL-Bench export; preview_ccl.py dashboard; plot_pareto.py Pareto plot
+analysis/nsys_breakdown.py  GPU time breakdown (comm / MoE / attention) + CCL-Bench nsys metrics from --profile nsys runs
 analysis/card_stats.py      input/output length stats for the workload description
 workloads/sharegpt/         ShareGPT workload description (lengths, arrival pattern, flags)
 trace_collection/           CCL-Bench workload cards (one YAML per run)
@@ -69,11 +70,9 @@ commands. GPU dependencies remain separate in `requirements-gpu.txt`.
 | 2. Preview | `analysis/preview_ccl.py` | **Shows our rows in the real CCL-Bench dashboard, locally.** It runs CCL-Bench's own data generator (from a `../ccl-bench` checkout) on the export and checks the values match. This is how the rows would look on cclbench.ai, before anything is submitted. Nothing is published, and the checkout isn't modified. | `build/<preview>/`, served with `python -m http.server` |
 | 3. Plot | `analysis/plot_pareto.py` (ours) | **Makes the figures for the write-up:** system TPS vs. per-user TPS with the Pareto frontier. It refuses to mix runs that aren't comparable (different device count, model, workload or precision), so C1–C3 (4 GPUs) and C4/C5 (8 GPUs) are plotted separately. | `figures/<name>/pareto.{png,pdf,csv}` |
 
-Together they keep every config's results consistent and checked, in a format other teams can compare against. They also make the final deliverable (a CCL-Bench pull request with our rows, cards and scripts) a packaging step rather than a rewrite. What the pipeline doesn't do yet: per-layer dispatch/combine time and expert-load histograms. Those need profiler traces ([docs/gpu/profiling.md](docs/gpu/profiling.md), [docs/tpu/profiling.md](docs/tpu/profiling.md)).
+Together they keep every config's results consistent and checked, in a format other teams can compare against. They also make the final deliverable (a CCL-Bench pull request with our rows, cards and scripts) a packaging step rather than a rewrite. The serving pipeline measures *what* each layout achieves. *Why* (how much GPU time goes to the expert all-to-all vs. MoE compute, and GPU imbalance) comes from profiler traces: `run_workload.py --profile nsys` plus `analysis/nsys_breakdown.py --ccl`, which also runs CCL-Bench's own nsys metrics ([docs/gpu/profiling.md](docs/gpu/profiling.md); TPU: [docs/tpu/profiling.md](docs/tpu/profiling.md)). Per-layer dispatch/combine time and expert-load histograms still need vLLM-level instrumentation.
 
-For separate GPU trace collection and follow-up analysis, use
-[docs/gpu/profiling.md](docs/gpu/profiling.md). Serving integration supports
-C1–C5 (C4/C5 on GPU, 2 nodes); GPU profiling and GPU C6 remain follow-up work. TPU profiling: [docs/tpu/profiling.md](docs/tpu/profiling.md).
+Serving integration supports C1–C5 (C4/C5 on GPU, 2 nodes). GPU profiling (Nsight Systems) is built and unit-tested but not yet run on Perlmutter; GPU C6 is follow-up work.
 
 `results/model.json` is an explicitly labelled **demo with shortened request
 arrays**. It requires `--demo` export and is excluded from Pareto analysis.
