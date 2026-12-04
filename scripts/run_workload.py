@@ -22,7 +22,8 @@ first node; the script starts the second node's part with `srun`. On TPU it is o
     C5  two independent C3 servers (GPU: one per node; TPU: chips 0-3 and 4-7) behind
         scripts/lb_proxy.py on the usual port
     C6  TPU: C3 plus the fused EP MoE kernel (USE_FUSED_EP_MOE_V2=1), on 4 or 8 chips.
-        GPU: run C4/C5 with --extra-server-args (e.g. another --all2all-backend) and --name C6-...
+        GPU: run C4/C5 with --extra-server-args="--all2all-backend naive" (or ="--enable-dbo") and --name C6-...
+        Values that start with "--" must be attached with "=", or argparse reads them as a new option.
 
 Each run writes one folder, results/<platform>/<run-name>/:
     run_meta.json        exact commands, args, versions, hostname, devices
@@ -162,7 +163,8 @@ def parse_args(argv=None):
                    help="seconds to wait for the server (default 1200 on GPU, 3600 on TPU: XLA compiles every batch shape)")
     p.add_argument("--skip-existing", action="store_true", help="skip points whose result file exists")
     p.add_argument("--no-warmup", action="store_true")
-    p.add_argument("--extra-server-args", default="", help='extra vllm serve flags, e.g. "--all2all-backend naive"')
+    p.add_argument("--extra-server-args", default="", help='extra vllm serve flags; attach with "=" because they start with "--", '
+                        'e.g. --extra-server-args="--all2all-backend naive"')
     p.add_argument("--server-env", nargs="*", default=[], metavar="KEY=VALUE",
                    help="extra environment variables for the vllm serve process(es), recorded in run_meta.json")
     p.add_argument("--c4-layout", choices=sorted(TPU_C4_LAYOUTS),
@@ -194,7 +196,7 @@ def parse_args(argv=None):
         p.error(f"{args.config} is defined for {where} = 8 devices")
     if args.config == "C6":
         if args.platform != "tpu":
-            p.error("C6 on GPU: run C4 or C5 with --extra-server-args (e.g. another --all2all-backend) and --name C6-...")
+            p.error('C6 on GPU: run C4 or C5 with --extra-server-args="--all2all-backend naive" and --name C6-...')
         if args.devices not in (4, 8):
             p.error("TPU C6 runs on 4 chips (v6e-4) or 8 chips (v6e-8)")
     tpu_c4 = args.config == "C4" and args.platform == "tpu"
