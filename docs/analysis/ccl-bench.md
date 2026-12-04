@@ -2,11 +2,21 @@
 
 ## Handoff status and scope
 
-The serving-results integration supports the current single-node C1/C2/C3 vLLM
-layouts. Local checks cover complete benchmark export, CCL-Bench data generation,
-dashboard rendering, and Pareto plots. The original C1 sweep consists of nine
-points (`c1_r0.json` through `c256_r0.json`), with one repeat each. Its files are
-local artifacts and are not committed.
+The serving-results integration supports C1–C3 (one node) and the 2-node GPU
+layouts C4/C5. Local checks cover complete benchmark export, CCL-Bench data
+generation, dashboard rendering, and Pareto plots. Sweep results are committed
+under `results/gpu/C<N>-sharegpt-qwen3-30b-a3b-<4|8>gpu/`. C1 (nine points, one repeat)
+was a manual run, so its folder has no `run_meta.json`.
+
+Validation on 2026-12-03: all GPU sweeps (C1–C3 at 9 points each; C4, C4-socket and
+C5 at 6 points each, 45 points in total) passed strict export into a fresh
+`build/ccl-final/`, built one dashboard each, and plotted as
+`figures/gpu-C1-C2-C3/`, `figures/gpu-C4-C5/` and `figures/gpu-C4-C5-socket/`
+([commands below](#rebuild-every-gpu-export-and-figure)); 17 local tests passed.
+
+Validation on 2026-12-01: the real C1, C2 and C3 sweeps (27 points) passed strict
+export, built one dashboard each, and plotted together
+(`figures/gpu-C1-C2-C3/pareto.png`); 15 local tests passed.
 
 Validation on 2026-11-13: all 13 local regression tests passed; the full original
 C1 files passed strict export, generated all 54 dashboard values (9 rows × 6
@@ -14,10 +24,11 @@ metrics) through CCL-Bench, and produced PNG/PDF/CSV Pareto outputs. The demo
 dashboard also passed the headless Chrome smoke check. C2/C3 layouts are covered
 by local fixtures; they have not been validated here against real C2/C3 runs.
 
-The separate [GPU profiling runbook](gpu-profiling.md) documents how to collect
+The separate [GPU profiling runbook](../gpu/profiling.md) documents how to collect
 traces and try compatible upstream metric tools. **GPU trace collection has not
 been run or validated on Perlmutter as part of this integration.** Trace-derived
-metrics are not registered by the serving preview. C4–C6/multi-node layouts and
+metrics are not registered by the serving preview. The exporter also accepts the
+2-node GPU layouts C4 (TP4 × DP2, EP8) and C5 (two TP4/EP4 replicas); C6 and
 custom topology overrides require further implementation. Expert histograms,
 padding overhead, and per-layer dispatch/combine require additional evidence or
 instrumentation; the current exporter does not generate them.
@@ -28,7 +39,7 @@ vLLM, or profiler trace is required for serving analysis.
 
 ## Separate Python 3.12 environments
 
-Keep the GPU setup in [setup-gpu.md](setup-gpu.md); its wheel
+Keep the GPU setup in [gpu/setup.md](../gpu/setup.md); its wheel
 dependency is also recorded in `requirements-gpu.txt`. Create a CPU environment
 from this repo root, without installing GPU or CCL-Bench root requirements:
 
@@ -40,31 +51,15 @@ python3.12 -m venv .venv-analysis
 Alternatively, use `uv python install 3.12` and
 `uv venv --python 3.12 --seed .venv-analysis`. `.python-version` records the version.
 
-## Retrieve the original C1 results
+## Export the committed C1 results
 
-On Perlmutter, no GPU allocation is needed to locate existing files:
-
-```bash
-cd "$PSCRATCH/cs5470-ep"
-ls -lh results/gpu/C1/
-realpath results/gpu/C1
-```
-
-On the laptop/analysis host, from this repository root, set the account and
-absolute path printed above. This example uses the GPU lead's original run:
+The C1 sweep is committed in `results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu/` (`git pull` gets it). For a new
+run that isn't committed yet, copy its full folder from Perlmutter as in
+[gpu/setup.md step 5](../gpu/setup.md#5-copy-results-to-your-laptop). The C1 folder
+has no `run_meta.json`, so supply explicit layout flags:
 
 ```bash
-mkdir -p results/gpu
-scp -r anishkar@perlmutter.nersc.gov:/pscratch/sd/a/anishkar/cs5470-ep/results/gpu/C1 \
-  results/gpu/
-```
-
-Use your own account/path for another run. Copy the full JSON files rather than
-terminal summaries or shortened excerpts. The old C1 folder has no
-`run_meta.json`, so supply explicit layout flags:
-
-```bash
-.venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1 \
+.venv-analysis/bin/python analysis/export_ccl.py results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu \
   --config C1 --platform gpu --devices 4 \
   --card trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23.yaml \
   --out build/ccl-C1-original
@@ -85,16 +80,17 @@ server. Validation failures should be investigated before rerunning a sweep.
 
 ```bash
 .venv-analysis/bin/python analysis/export_ccl.py \
-  results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu \
+  results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu --config C1 --platform gpu --devices 4 \
   --card trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23.yaml \
   --out build/ccl-C1
 ```
 
 Use your actual run directory name. Config, platform, device count, model, and
-workload come from `run_meta.json`. For older runs without it, explicitly add
+workload come from `run_meta.json`, so runner output (C2 onward) needs no layout
+flags. C1 is the one committed run without it, hence the explicit
 `--config C1 --platform gpu --devices 4`; dataset metadata comes from the card.
-For C2/C3, use their run directory and an appropriate card. The exporter sets
-TP/DP/EP for these three layouts and rejects topology overrides in
+For other configs, use their run directory and an appropriate card. The exporter sets
+TP/DP/EP for C1–C6 (TPU layouts included) and rejects topology overrides in
 `extra_server_args` to avoid ambiguous configuration claims.
 
 Review the card's hardware model, precision, network, framework versions, and
@@ -113,6 +109,30 @@ request-array lengths, exact successful token totals, filename concurrency,
 and consistency of reported aggregates (1% tolerance). Errors identify failed
 requests, which are excluded from latency averages. Missing detailed arrays
 fail clearly rather than producing partial request-derived metrics.
+
+## Rebuild every GPU export and figure
+
+From the repo root, after `git pull`. Exports refuse to overwrite, so this starts from an empty
+`build/ccl-final/`. An old export in another folder can silently hold stale data, so rebuild
+rather than reuse one.
+
+```bash
+PY=.venv-analysis/bin/python; OUT=build/ccl-final; rm -rf $OUT; mkdir -p $OUT
+CARD=trace_collection/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23/qwen3-30b-a3b-vllm-gpu-tp4-ep1-sharegpt-perlmutter-group_23.yaml
+$PY analysis/export_ccl.py results/gpu/C1-sharegpt-qwen3-30b-a3b-4gpu --config C1 --platform gpu --devices 4 --card $CARD --out $OUT/C1-gpu
+for c in C2 C3; do $PY analysis/export_ccl.py results/gpu/$c-sharegpt-qwen3-30b-a3b-4gpu --card $CARD --out $OUT/$c-gpu; done
+for c in C4 C4-socket C5; do $PY analysis/export_ccl.py results/gpu/$c-sharegpt-qwen3-30b-a3b-8gpu --card $CARD --out $OUT/$c-gpu; done
+for c in C1 C2 C3 C4 C4-socket C5; do $PY analysis/preview_ccl.py $OUT/$c-gpu --out $OUT/preview-$c; done
+
+# One plot per hardware budget (the plotter rejects mixing 4- and 8-GPU runs)
+$PY analysis/plot_pareto.py $OUT/C1-gpu $OUT/C2-gpu $OUT/C3-gpu --out figures/gpu-C1-C2-C3
+$PY analysis/plot_pareto.py $OUT/C4-gpu $OUT/C5-gpu --out figures/gpu-C4-C5
+$PY analysis/plot_pareto.py $OUT/C4-gpu $OUT/C4-socket-gpu $OUT/C5-gpu --out figures/gpu-C4-C5-socket
+
+# Browse one dashboard (swap preview-C4 for any other)
+$PY -m http.server 8081 --bind 127.0.0.1 --directory $OUT/preview-C4
+```
+`C4-socket` is C4 over NCCL's TCP fallback ([gpu/c4.md](../gpu/c4.md#cross-node-traffic-nccl-over-slingshot)). Label it that way wherever it appears.
 
 ## Local CCL-Bench dashboard
 

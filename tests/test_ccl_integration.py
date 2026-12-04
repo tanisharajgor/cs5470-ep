@@ -15,7 +15,7 @@ from export_ccl import export
 from plot_pareto import plot
 from preview_ccl import build_preview
 from serving_metrics import measure, median_points, metric_cal, pareto_front
-from run_workload import bench_cmd, c4_worker_cmd, parse_args, server_cmd
+from run_workload import bench_cmd, parse_args, server_plan
 from unittest.mock import patch
 
 CARD = next((ROOT / "trace_collection").glob("*gpu*/*.yaml"))
@@ -111,8 +111,20 @@ class ExportTest(unittest.TestCase):
         self.assertIsNone(card["workload"]["data"]["batch_size"])
         self.assertEqual(card["metric_source"]["traces"], ["vllm_bench_serve"])
         self.assertEqual(card["Model-executor"]["model_plan_parallelization"]["tp"], 4)
+        self.assertEqual(card["workload"]["data"]["seq_len"], 4096)  # the card's value when run_meta has no server_cmd
         with self.assertRaises(ValueError):
             self.do_export()
+
+    def test_seq_len_from_server_cmd(self):
+        import yaml
+        meta = json.loads((self.source / "run_meta.json").read_text())
+        meta["args"]["workload"] = "tracelab"
+        meta["server_cmd"] = ["vllm", "serve", "Qwen/Qwen3-30B-A3B", "--max-model-len", "32768"]
+        (self.source / "run_meta.json").write_text(json.dumps(meta))
+        rows = self.do_export()
+        card = yaml.safe_load((self.root / "export" / rows[0]["artifact"] / "workload.yaml").read_text())
+        self.assertEqual(card["workload"]["data"]["seq_len"], 32768)
+        self.assertEqual(card["workload"]["data"]["dataset"], "tracelab")
 
     def test_c2_c3_layouts(self):
         import yaml
@@ -124,6 +136,39 @@ class ExportTest(unittest.TestCase):
             self.assertEqual(plan["ep"], 4)
             self.assertEqual(plan["tp"], 1 if config == "C2" else 4)
             self.assertEqual(plan["dp_replicate"], 4 if config == "C2" else 1)
+
+    def test_c4_c5_layouts(self):
+        import yaml
+        for config, ep in (("C4", 8), ("C5", 4)):
+            out = self.root / config
+            rows = export(self.source, out, CARD, config=config, devices=8)
+            card = yaml.safe_load((out / rows[0]["artifact"] / "workload.yaml").read_text())
+            plan = card["Model-executor"]["model_plan_parallelization"]
+            self.assertEqual((plan["tp"], plan["dp_replicate"], plan["ep"]), (4, 2, ep))
+            xpu = card["workload"]["hardware"]["xpu_spec"]
+            self.assertEqual((xpu["total_count"], xpu["count_per_node"]), (8, 4))
+        with self.assertRaises(ValueError):
+            export(self.source, self.root / "bad", CARD, config="C4")  # run_meta says 4 devices
+
+    def test_tpu_layouts(self):
+        import yaml
+        card = next((ROOT / "trace_collection").glob("*tpu*/*.yaml"))
+        meta = json.loads((self.source / "run_meta.json").read_text()) if (self.source / "run_meta.json").exists() else {}
+        cases = (("C4", 8, {}, (8, 1, 8)), ("C4", 8, {"c4_layout": "tp4dp2"}, (4, 2, 8)),
+                 ("C5", 8, {}, (4, 2, 4)), ("C6", 4, {}, (4, 1, 4)), ("C6", 8, {}, (8, 1, 8)))
+        for i, (config, devices, extra_args, expected) in enumerate(cases):
+            (self.source / "run_meta.json").write_text(json.dumps(
+                {"args": {**meta.get("args", {}), "config": config, "platform": "tpu", "devices": devices, **extra_args},
+                 "server_env": {"USE_FUSED_EP_MOE_V2": "1"} if config == "C6" else {}}))
+            out = self.root / f"tpu{i}"
+            rows = export(self.source, out, card)
+            point = yaml.safe_load((out / rows[0]["artifact"] / "workload.yaml").read_text())
+            plan = point["Model-executor"]["model_plan_parallelization"]
+            self.assertEqual((plan["tp"], plan["dp_replicate"], plan["ep"]), expected)
+            self.assertEqual(point["workload"]["hardware"]["xpu_spec"]["count_per_node"], devices)
+            self.assertEqual("USE_FUSED_EP_MOE_V2=1" in point["description"], config == "C6")
+        with self.assertRaisesRegex(ValueError, "only defined on TPU"):
+            export(self.source, self.root / "gpu-c6", CARD, config="C6", platform="gpu")
 
     def test_atomic_validation_and_filename_mismatch(self):
         (self.source / "c4_r0.json").write_text(json.dumps(benchmark()))
@@ -183,19 +228,72 @@ class RunnerTest(unittest.TestCase):
         self.assertIn("--save-result", cmd)
         self.assertEqual(cmd[cmd.index("--max-concurrency") + 1], "16")
 
-    def test_c4_multi_node_commands(self):
-        with patch.object(sys, "argv", ["run_workload.py", "--config", "C4"]):
+    def test_multi_node_plans(self):
+        with patch.object(sys, "argv", ["run_workload.py", "--config", "C4", "--dry-run"]):
             args = parse_args()
         self.assertEqual(args.devices, 8)
-        head = server_cmd(args, node_rank=0, master_addr="10.0.0.1")
-        worker = c4_worker_cmd(args, "nid002", "10.0.0.2", "10.0.0.1")
-        self.assertEqual(head[head.index("--tensor-parallel-size") + 1], "8")
-        self.assertIn("--enable-expert-parallel", head)
-        self.assertIn("--distributed-executor-backend", head)
-        self.assertIn("mp", head)
-        self.assertIn("--node-rank", worker)
+        plan, urls = server_plan(args, ["nidA", "nidB"])
+        (head_node, _, head, _), (worker_node, _, worker, _) = plan
+        self.assertEqual((head_node, worker_node), (None, "nidB"))
+        for flags in (["--tensor-parallel-size", "4"], ["--data-parallel-size", "2"], ["--enable-expert-parallel"]):
+            self.assertTrue(all(any(c[i:i + len(flags)] == flags for i in range(len(c))) for c in (head, worker)))
         self.assertIn("--headless", worker)
-        self.assertIn("--nodelist=nid002", worker)
+        self.assertNotIn("--headless", head)
+        self.assertEqual(worker[worker.index("--data-parallel-start-rank") + 1], "1")
+        self.assertEqual(urls, ["http://localhost:8000/health"])
+        for _, _, _, env in plan:  # Slingshot via NERSC's libfabric plugin, not the TCP fallback
+            self.assertEqual(env["NCCL_NET"], "AWS Libfabric")
+            self.assertEqual(env["NCCL_GRAPH_REGISTER"], "0")
+            self.assertTrue(env["LD_LIBRARY_PATH"].startswith("/global/common/software/nersc9/nccl/"))
+        with patch.object(sys, "argv", ["run_workload.py", "--config", "C4", "--dry-run",
+                                        "--server-env", "NCCL_NET=Socket", "NCCL_DEBUG=INFO"]):
+            plan, _ = server_plan(parse_args(), ["nidA", "nidB"])
+        self.assertEqual(plan[0][3]["NCCL_NET"], "Socket")
+        self.assertEqual(plan[1][3]["NCCL_DEBUG"], "INFO")
+
+        with patch.object(sys, "argv", ["run_workload.py", "--config", "C5", "--dry-run"]):
+            args = parse_args()
+        plan, urls = server_plan(args, ["nidA", "nidB"])
+        self.assertEqual([(n, r) for n, r, _, _ in plan], [(None, "server"), ("nidB", "server_node1"), (None, "proxy")])
+        for _, _, cmd, env in plan[:2]:
+            self.assertNotIn("NCCL_NET", env)
+            self.assertNotIn("--data-parallel-size", cmd)
+            self.assertEqual(cmd[cmd.index("--port") + 1], "8100")
+        self.assertIn("http://nidB:8100", plan[2][2])
+        self.assertEqual(urls[-1], "http://localhost:8000/health")
+
+        for bad in (["--config", "C4", "--platform", "tpu", "--devices", "4"], ["--config", "C5", "--devices", "4"],
+                    ["--config", "C6"], ["--config", "C6", "--platform", "tpu", "--devices", "2"],
+                    ["--config", "C3", "--c4-layout", "tp4dp2"]):
+            with patch.object(sys, "argv", ["run_workload.py", *bad]), self.assertRaises(SystemExit):
+                parse_args()
+
+    def test_tpu_plans(self):
+        def plan(*argv):
+            with patch.object(sys, "argv", ["run_workload.py", "--platform", "tpu", *argv]):
+                return server_plan(parse_args(), [])
+
+        def has(cmd, *flags):
+            return any(cmd[i:i + len(flags)] == list(flags) for i in range(len(cmd)))
+
+        (entry,), _ = plan("--config", "C4")
+        self.assertIsNone(entry[0])
+        self.assertTrue(has(entry[2], "--tensor-parallel-size", "8") and "--enable-expert-parallel" in entry[2])
+        (entry,), _ = plan("--config", "C4", "--c4-layout", "tp4dp2")
+        self.assertTrue(has(entry[2], "--tensor-parallel-size", "4") and has(entry[2], "--data-parallel-size", "2"))
+
+        entries, urls = plan("--config", "C5")
+        self.assertEqual([r for _, r, _, _ in entries], ["server", "server_replica1", "proxy"])
+        self.assertEqual([e["TPU_VISIBLE_CHIPS"] for _, _, _, e in entries[:2]], ["0,1,2,3", "4,5,6,7"])
+        self.assertEqual([c[c.index("--port") + 1] for _, _, c, _ in entries[:2]], ["8100", "8101"])
+        self.assertTrue(all(n is None for n, _, _, _ in entries))
+        self.assertIn("http://localhost:8101", entries[2][2])
+        self.assertEqual(urls[-1], "http://localhost:8000/health")
+
+        for devices in ("4", "8"):
+            (entry,), _ = plan("--config", "C6", "--devices", devices, "--server-env", "X=1")
+            self.assertTrue(has(entry[2], "--tensor-parallel-size", devices) and "--enable-expert-parallel" in entry[2])
+            self.assertEqual(entry[3], {"USE_FUSED_EP_MOE_V2": "1", "X": "1"})
 
 
 if __name__ == "__main__":

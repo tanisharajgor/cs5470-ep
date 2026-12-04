@@ -4,9 +4,22 @@
 !configs/moe_tuning/*.json
 !results/model.json
 
-# Benchmark results and profiler traces (large; referenced via trace_url)
+# Benchmark results: sweep JSONs (c<C>_r<R>.json, run_meta.json) are committed;
+# logs and throwaway smoke/test runs are not. Profiler traces stay out (use trace_url).
 results/*
 !results/model.json
+!results/gpu/
+!results/tpu/
+results/gpu/*
+results/tpu/*
+!results/gpu/*/
+!results/tpu/*/
+results/*/*smoke*/
+results/*/*/logs/
+results/*/*/nsys
+!results/*/*/*.json
+*.log
+slurm-*.out
 traces/
 *.nsys-rep
 *.sqlite

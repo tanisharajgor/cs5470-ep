@@ -1,10 +1,27 @@
-# TPU setup (Cloud TPU v6e, 4 chips)
+# TPU setup (Cloud TPU v6e, 4 or 8 chips)
 
 VM request, install, and teardown shared by every TPU config. After step 5,
-follow any config doc, in any order: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md).
-GPU counterpart: [setup-gpu.md](setup-gpu.md).
+follow any config doc, in any order: [C1](c1.md) · [C2](c2.md) · [C3](c3.md) ·
+[C4](c4.md) · [C5](c5.md) · [C6](c6.md), and [profiling](profiling.md).
+GPU counterpart: [gpu/setup.md](../gpu/setup.md).
 
-Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../workloads/sharegpt/README.md)
+**Shortcut:** steps 1, 2, 6, 7 are wrapped by `scripts/tpu_vm.sh` (laptop) and steps 4–5 by
+`scripts/setup_tpu.sh` (VM). The manual commands below are what they run.
+```bash
+NETID=<netid> bash scripts/tpu_vm.sh create 4      # 4 = v6e-4 (C1, C2, C3, C6); 8 = v6e-8 (C4, C5)
+NETID=<netid> bash scripts/tpu_vm.sh status 4      # until RUNNING
+NETID=<netid> bash scripts/tpu_vm.sh ssh 4
+# on the VM:
+tmux new -s run
+git clone https://github.com/tanisharajgor/cs5470-ep.git && cd cs5470-ep && bash scripts/setup_tpu.sh
+# back on the laptop, before the VM expires:
+NETID=<netid> bash scripts/tpu_vm.sh copy 4        # results/tpu; `traces 4` for profiler output
+NETID=<netid> bash scripts/tpu_vm.sh delete 4
+```
+`ct6e-standard-8t` (v6e-8) is one host with 8 chips, so C4/C5 on TPU need no multi-node setup.
+It may be harder to get through flex-start than a v6e-4; `bash scripts/tpu_vm.sh zones 8` lists zones.
+
+Workload details (filtering, arrival pattern, sweep): [workloads/sharegpt/README.md](../../workloads/sharegpt/README.md)
 
 The TPU VM is temporary: it **deletes itself, disk included, when `--max-run-duration` runs out**. Have these steps ready before it starts, and copy results off before the deadline.
 
@@ -23,12 +40,13 @@ gcloud compute instances create <netid>-v6e \
   --maintenance-policy=TERMINATE \
   --image-project=ubuntu-os-accelerator-images \
   --image-family=ubuntu-accel-2204-amd64-tpu-v5e-v5p-v6e \
-  --boot-disk-size=200GB \
+  --boot-disk-size=300GB \
   --scopes=cloud-platform
 ```
 - `ct6e-standard-4t` = TPU v6e, 4 chips. The image family name just lists which TPUs the image supports.
-- `--boot-disk-size=200GB`: the model is 57 GB, and the env, caches and dataset come on top.
+- `--boot-disk-size=300GB`: the model is 57 GB; the env, caches, dataset and profiler traces come on top.
 - Flex-start queues the request until 4 chips are free: minutes to 2 h. After 2 h the request expires; submit again.
+- `bash scripts/tpu_vm.sh zones 4` lists zones offering this machine type; it does not report current capacity or regional quota. A teammate reported a successful `SPOT` request, but Spot can still stock out or be preempted. Changing provisioning mode does not bypass a zero regional `TPUS_PER_TPU_FAMILY` quota.
 
 Check status (another terminal is fine; the `create` command may block while it waits):
 ```bash
@@ -71,7 +89,7 @@ mkdir -p ~/data && wget -P ~/data https://huggingface.co/datasets/anon8231489123
 hf download Qwen/Qwen3-30B-A3B                   # ~57 GB into ~/.cache/huggingface
 ```
 
-Now run the sweep from any config doc: [C1](c1-tpu.md) · [C2](c2-tpu.md) · [C3](c3-tpu.md).
+Now run the sweep from any config doc: [C1](c1.md) · [C2](c2.md) · [C3](c3.md).
 
 Time budget for a 4 h VM: ~15 min install + downloads, up to ~40 min first server start, ~20-30 min for concurrency 256 to 16. Plan on one config per VM. Running out of time? Re-run the same command with `--skip-existing` on a new VM to fill in only the missing points.
 
@@ -91,4 +109,4 @@ gcloud compute instances delete <netid>-v6e --zone=us-east5-a
 tpu-inference writes a JAX/XLA trace; view it in TensorBoard / xprof. Check the tpu-inference docs for the env var, and keep profiled runs short (`--num-prompts 32`) since the profiler adds overhead.
 
 ## Notes / issues encountered
-- 
+- None yet.
