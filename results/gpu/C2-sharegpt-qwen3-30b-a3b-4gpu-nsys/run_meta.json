@@ -1,0 +1,72 @@
+{
+  "args": {
+    "config": "C2",
+    "platform": "gpu",
+    "devices": 4,
+    "model": "Qwen/Qwen3-30B-A3B",
+    "workload": "sharegpt",
+    "dataset_path": "/pscratch/sd/t/tr433/data/ShareGPT_V3_unfiltered_cleaned_split.json",
+    "concurrency": [
+      64
+    ],
+    "num_prompts": 500,
+    "reps": 1,
+    "name": null,
+    "port": 8000,
+    "startup_timeout": 1200,
+    "skip_existing": false,
+    "no_warmup": false,
+    "extra_server_args": "",
+    "server_env": {},
+    "c4_layout": null,
+    "profile": "nsys",
+    "profile_prompts": null,
+    "dry_run": false
+  },
+  "server_cmd": [
+    "/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/profilers/13.2/Nsight_Systems/bin/nsys",
+    "profile",
+    "--trace=cuda,nvtx,osrt",
+    "--trace-fork-before-exec=true",
+    "--cuda-graph-trace=node",
+    "--capture-range=cudaProfilerApi",
+    "--capture-range-end=repeat",
+    "--force-overwrite=true",
+    "--output",
+    "/pscratch/sd/t/tr433/cs5470-nsys/C2-sharegpt-qwen3-30b-a3b-4gpu-nsys/server",
+    "vllm",
+    "serve",
+    "Qwen/Qwen3-30B-A3B",
+    "--data-parallel-size",
+    "4",
+    "--enable-expert-parallel",
+    "--max-model-len",
+    "4096",
+    "--max-num-seqs",
+    "256",
+    "--no-enable-prefix-caching",
+    "--generation-config",
+    "vllm",
+    "--port",
+    "8000",
+    "--profiler-config.profiler",
+    "cuda"
+  ],
+  "server_env": {
+    "VLLM_WORKER_MULTIPROC_METHOD": "spawn"
+  },
+  "hostname": "nid001240",
+  "vllm": "0.33.0",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "nccl": "2.30.7",
+  "probe_errors": [
+    "ModuleNotFoundError(\"No module named 'jax'\")"
+  ],
+  "gpus": [
+    "NVIDIA A100-SXM4-40GB, 580.196.07",
+    "NVIDIA A100-SXM4-40GB, 580.196.07",
+    "NVIDIA A100-SXM4-40GB, 580.196.07",
+    "NVIDIA A100-SXM4-40GB, 580.196.07"
+  ]
+}
