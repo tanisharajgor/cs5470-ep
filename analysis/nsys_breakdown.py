@@ -215,16 +215,20 @@ def main():
     write_csv(args.out / "breakdown.csv", per_gpu)
     write_csv(args.out / "summary.csv", summary)
     write_csv(args.out / "top_kernels.csv", top)
-    plot(summary, args.out / "breakdown.png")
     for s in summary:
         print(f"{s['run']} window {s['window']} (c={s['concurrency']}, {s['gpus']} GPUs): "
               f"comm {100 * s['comm_share']:.1f}% (" + ", ".join(
                   f"{c} {100 * s[c + '_share']:.1f}%" for c in ORDER if c in COMM and s[c + '_share']) + "), "
               f"MoE {100 * s['moe_share']:.1f}%, GPU imbalance {s['gpu_imbalance'] or float('nan'):.2f}")
+    try:
+        plot(summary, args.out / "breakdown.png")
+        wrote = "breakdown.csv, summary.csv, top_kernels.csv, breakdown.png"
+    except ImportError:  # e.g. Perlmutter's GPU env: the CSVs are enough there; plot on the laptop
+        wrote = "breakdown.csv, summary.csv, top_kernels.csv (no breakdown.png: matplotlib not installed)"
     if args.ccl:
         for row in run_ccl(args.runs, args.out, args.card, args.ccl_repo):
             print("CCL-Bench", row)
-    print(f"wrote {args.out}/breakdown.csv, summary.csv, top_kernels.csv, breakdown.png" + (", ccl.csv" if args.ccl else ""))
+    print(f"wrote {args.out}/{wrote}" + (", ccl.csv" if args.ccl else ""))
 
 
 if __name__ == "__main__":
