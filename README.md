@@ -53,7 +53,7 @@ Every config can run every workload. Pick one with `--workload`. Model, server s
 | `--workload` | What the requests are | Input : output tokens | Mean input / output | Server, default sweep | GPU status |
 |---|---|---|---|---|---|
 | `sharegpt` (default) | Real chat: first user turn of ShareGPT conversations, output length = the first reply's length | **0.94** (decode-leaning) | 207 / 220 | `--max-model-len 4096`, c256 … c1 | C1–C5 done |
-| `tracelab` | Real coding-agent rounds (Claude Code / Codex) from TraceLab: each round's full context (up to 32k tokens) with its real output length | **65.2** (prefill-heavy) | 21,339 / 327 | `--max-model-len 32768`, c64 … c4 | C1 done (c1–c256) |
+| `tracelab` | Real coding-agent rounds (Claude Code / Codex) from TraceLab: each round's full context (up to 32k tokens) with its real output length | **65.2** (prefill-heavy) | 21,339 / 327 | `--max-model-len 32768`, c64 … c4 | C1–C3 done (c1–c256, Isha); C4/C5 not run |
 | `prefill`, `decode` | Phase isolation: ShareGPT prompts with 1 output token; random 128-token prompts with 1,024 output tokens | ∞ / ≈ 0.13 | | as ShareGPT | Not run |
 
 **How they're made:**

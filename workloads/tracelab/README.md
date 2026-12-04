@@ -8,7 +8,7 @@ The prefill-heavy counterpart to [ShareGPT](../sharegpt/README.md): real coding-
 | Input : output tokens | 0.94 (decode-leaning) | **65.2 (prefill-heavy)** |
 | Server `--max-model-len` | 4096 | **32768** (set automatically) |
 | Default sweep | c256 … c1 | **c64, 32, 16, 8, 4** |
-| GPU status | C1–C5 done | **C1 done** (c1–c256, Isha, 2026-12-02); C2–C5 not run |
+| GPU status | C1–C5 done | **C1–C3 done** (c1–c256, Isha, 2026-12-02/03); C4, C5 not run |
 
 ## 1. Source
 | Field | Value |
@@ -28,7 +28,7 @@ All of this is in [`scripts/prepare_tracelab.py`](../../scripts/prepare_tracelab
 4. **Build a prompt of exactly that many tokens.** TraceLab has no text, so each prompt is synthetic: a random sequence of 16 common words (" code", " function", " return", …), each a single Qwen3 token, re-checked with the tokenizer until it is exactly `input_len` tokens.
 5. **Write** `{"prompt", "output_tokens", "input_tokens"}` lines to `$PSCRATCH/data/tracelab_500.jsonl`, which vLLM's custom dataset reads.
 
-The runner serves them with `vllm bench serve --dataset-name custom --custom-output-len -1 --skip-chat-template --ignore-eos`. Each request generates exactly its round's output length, through `/v1/completions` without a chat template. Isha's C1 run confirmed this on vLLM 0.33.0: 319 distinct output lengths, totals match, 500 of 500 succeeded at every level.
+The runner serves them with `vllm bench serve --dataset-name custom --custom-output-len -1 --skip-chat-template --ignore-eos`. Each request generates exactly its round's output length, through `/v1/completions` without a chat template. Isha's C1–C3 runs confirmed this on vLLM 0.33.0: 319 distinct output lengths, the same totals at every level of every config, 500 of 500 succeeded throughout.
 
 **Reproducible:** the same trace file and seed give the same 500 rounds. Re-derived from the trace on 2026-12-03, they match Isha's run exactly: 10,669,709 input and 163,532 output tokens.
 
