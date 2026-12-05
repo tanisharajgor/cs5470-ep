@@ -49,11 +49,12 @@ import urllib.request
 from pathlib import Path
 
 # Parallel layout per config (see the proposal's experiment table). Each maps the
-# device count to vLLM serve flags for a single-node server.
+# device count to vLLM serve flags; C4/C5 use multi-node or multi-replica plans.
 CONFIGS = {
     "C1": lambda n: ["--tensor-parallel-size", str(n)],                                   # TP only, no EP
     "C2": lambda n: ["--data-parallel-size", str(n), "--enable-expert-parallel"],         # EP, DP attention
     "C3": lambda n: ["--tensor-parallel-size", str(n), "--enable-expert-parallel"],       # EP + TP attention
+    "C4": lambda n: ["--tensor-parallel-size", str(n), "--enable-expert-parallel"],       # EP=8 across 2 nodes
 }
 # 8-device configs (see server_plan). On GPU they span 2 nodes x 4 GPUs; on TPU, one v6e-8 host.
 MULTI_NODE = {"C4", "C5"}

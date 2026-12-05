@@ -46,6 +46,7 @@ gcloud compute instances create <netid>-v6e \
 - `ct6e-standard-4t` = TPU v6e, 4 chips. The image family name just lists which TPUs the image supports.
 - `--boot-disk-size=300GB`: the model is 57 GB; the env, caches, dataset and profiler traces come on top.
 - Flex-start queues the request until 4 chips are free: minutes to 2 h. After 2 h the request expires; submit again.
+- `bash scripts/tpu_vm.sh zones 4` lists zones offering this machine type; it does not report current capacity or regional quota. A teammate reported a successful `SPOT` request, but Spot can still stock out or be preempted. Changing provisioning mode does not bypass a zero regional `TPUS_PER_TPU_FAMILY` quota.
 
 Check status (another terminal is fine; the `create` command may block while it waits):
 ```bash
