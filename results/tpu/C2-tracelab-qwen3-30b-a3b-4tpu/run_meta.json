@@ -1,0 +1,76 @@
+{
+  "args": {
+    "config": "C2",
+    "platform": "tpu",
+    "devices": 4,
+    "model": "Qwen/Qwen3-30B-A3B",
+    "workload": "tracelab",
+    "dataset_path": "/home/ip223/data/tracelab_500.jsonl",
+    "concurrency": [
+      256,
+      128,
+      64,
+      32,
+      16,
+      8,
+      4,
+      2,
+      1
+    ],
+    "num_prompts": 500,
+    "reps": 1,
+    "name": null,
+    "port": 8000,
+    "startup_timeout": 3600,
+    "skip_existing": true,
+    "no_warmup": false,
+    "extra_server_args": "--data-parallel-size 1 --tensor-parallel-size 4 --additional-config '{\"sharding\":{\"sharding_strategy\":{\"enable_dp_attention\":true,\"attn_dp_size\":4}}}'",
+    "server_env": {
+      "NEW_MODEL_DESIGN": "True",
+      "TPU_MULTIPROCESS_DP": "False"
+    },
+    "c4_layout": null,
+    "profile": null,
+    "profile_prompts": null,
+    "dry_run": false
+  },
+  "server_cmd": [
+    "vllm",
+    "serve",
+    "Qwen/Qwen3-30B-A3B",
+    "--data-parallel-size",
+    "4",
+    "--enable-expert-parallel",
+    "--max-model-len",
+    "32768",
+    "--max-num-seqs",
+    "256",
+    "--no-enable-prefix-caching",
+    "--generation-config",
+    "vllm",
+    "--port",
+    "8000",
+    "--data-parallel-size",
+    "1",
+    "--tensor-parallel-size",
+    "4",
+    "--additional-config",
+    "{\"sharding\":{\"sharding_strategy\":{\"enable_dp_attention\":true,\"attn_dp_size\":4}}}"
+  ],
+  "server_env": {
+    "NEW_MODEL_DESIGN": "True",
+    "TPU_MULTIPROCESS_DP": "False"
+  },
+  "hostname": "ip223-v6e-scan",
+  "vllm": "0.34.0",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "nccl": "2.27.5",
+  "jax": "0.11.2",
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))",
+    "TPU_1(process=0,(1,0,0,0))",
+    "TPU_2(process=0,(0,1,0,0))",
+    "TPU_3(process=0,(1,1,0,0))"
+  ]
+}
