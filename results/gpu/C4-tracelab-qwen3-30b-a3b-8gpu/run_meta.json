@@ -1,0 +1,162 @@
+{
+  "args": {
+    "config": "C4",
+    "platform": "gpu",
+    "devices": 8,
+    "model": "Qwen/Qwen3-30B-A3B",
+    "workload": "tracelab",
+    "dataset_path": "/pscratch/sd/t/th752/data/tracelab_500.jsonl",
+    "concurrency": [
+      64,
+      32,
+      16,
+      8,
+      4
+    ],
+    "num_prompts": 500,
+    "reps": 1,
+    "name": null,
+    "port": 8000,
+    "startup_timeout": 1200,
+    "skip_existing": true,
+    "no_warmup": false,
+    "extra_server_args": "",
+    "server_env": {},
+    "c4_layout": null,
+    "profile": null,
+    "profile_prompts": null,
+    "dry_run": false
+  },
+  "server_cmd": [
+    "vllm",
+    "serve",
+    "Qwen/Qwen3-30B-A3B",
+    "--max-model-len",
+    "32768",
+    "--max-num-seqs",
+    "256",
+    "--no-enable-prefix-caching",
+    "--generation-config",
+    "vllm",
+    "--tensor-parallel-size",
+    "4",
+    "--enable-expert-parallel",
+    "--data-parallel-size",
+    "2",
+    "--data-parallel-size-local",
+    "1",
+    "--data-parallel-address",
+    "128.55.69.229",
+    "--data-parallel-rpc-port",
+    "13345",
+    "--port",
+    "8000"
+  ],
+  "server_env": {
+    "LD_LIBRARY_PATH": "/global/common/software/nersc9/nccl/2.24.3/plugin/lib:/opt/nvidia/hpc_sdk/Linux_x86_64/25.5/cuda/12.9/targets/x86_64-linux/lib:/global/common/software/nersc9/darshan/default/lib:/usr/local/cuda-13.2/compat:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/math_libs/13.2/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/extras/CUPTI/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/extras/Debugger/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/nvvm/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/lib64:/opt/cray/pe/papi/7.3.0.1/lib64:/opt/cray/libfabric/2.3.1/lib64:/opt/cray/libfabric/default/lib64",
+    "NCCL_NET": "AWS Libfabric",
+    "NCCL_SOCKET_IFNAME": "hsn",
+    "NCCL_NET_GDR_LEVEL": "PHB",
+    "FI_CXI_DISABLE_HOST_REGISTER": "1",
+    "FI_CXI_RDZV_THRESHOLD": "0",
+    "NCCL_GRAPH_REGISTER": "0",
+    "NCCL_LOCAL_REGISTER": "0"
+  },
+  "hostname": "nid003229",
+  "vllm": "0.33.0",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "nccl": "2.30.7",
+  "probe_errors": [
+    "ModuleNotFoundError(\"No module named 'jax'\")"
+  ],
+  "gpus": [
+    "NVIDIA A100-SXM4-40GB, 580.196.07",
+    "NVIDIA A100-SXM4-40GB, 580.196.07",
+    "NVIDIA A100-SXM4-40GB, 580.196.07",
+    "NVIDIA A100-SXM4-40GB, 580.196.07"
+  ],
+  "nodes": [
+    "nid003229",
+    "nid003232"
+  ],
+  "server_cmds": {
+    "server": {
+      "node": "nid003229",
+      "cmd": [
+        "vllm",
+        "serve",
+        "Qwen/Qwen3-30B-A3B",
+        "--max-model-len",
+        "32768",
+        "--max-num-seqs",
+        "256",
+        "--no-enable-prefix-caching",
+        "--generation-config",
+        "vllm",
+        "--tensor-parallel-size",
+        "4",
+        "--enable-expert-parallel",
+        "--data-parallel-size",
+        "2",
+        "--data-parallel-size-local",
+        "1",
+        "--data-parallel-address",
+        "128.55.69.229",
+        "--data-parallel-rpc-port",
+        "13345",
+        "--port",
+        "8000"
+      ],
+      "env": {
+        "LD_LIBRARY_PATH": "/global/common/software/nersc9/nccl/2.24.3/plugin/lib:/opt/nvidia/hpc_sdk/Linux_x86_64/25.5/cuda/12.9/targets/x86_64-linux/lib:/global/common/software/nersc9/darshan/default/lib:/usr/local/cuda-13.2/compat:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/math_libs/13.2/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/extras/CUPTI/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/extras/Debugger/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/nvvm/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/lib64:/opt/cray/pe/papi/7.3.0.1/lib64:/opt/cray/libfabric/2.3.1/lib64:/opt/cray/libfabric/default/lib64",
+        "NCCL_NET": "AWS Libfabric",
+        "NCCL_SOCKET_IFNAME": "hsn",
+        "NCCL_NET_GDR_LEVEL": "PHB",
+        "FI_CXI_DISABLE_HOST_REGISTER": "1",
+        "FI_CXI_RDZV_THRESHOLD": "0",
+        "NCCL_GRAPH_REGISTER": "0",
+        "NCCL_LOCAL_REGISTER": "0"
+      }
+    },
+    "server_node1": {
+      "node": "nid003232",
+      "cmd": [
+        "vllm",
+        "serve",
+        "Qwen/Qwen3-30B-A3B",
+        "--max-model-len",
+        "32768",
+        "--max-num-seqs",
+        "256",
+        "--no-enable-prefix-caching",
+        "--generation-config",
+        "vllm",
+        "--tensor-parallel-size",
+        "4",
+        "--enable-expert-parallel",
+        "--data-parallel-size",
+        "2",
+        "--data-parallel-size-local",
+        "1",
+        "--data-parallel-address",
+        "128.55.69.229",
+        "--data-parallel-rpc-port",
+        "13345",
+        "--headless",
+        "--data-parallel-start-rank",
+        "1"
+      ],
+      "env": {
+        "LD_LIBRARY_PATH": "/global/common/software/nersc9/nccl/2.24.3/plugin/lib:/opt/nvidia/hpc_sdk/Linux_x86_64/25.5/cuda/12.9/targets/x86_64-linux/lib:/global/common/software/nersc9/darshan/default/lib:/usr/local/cuda-13.2/compat:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/math_libs/13.2/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/extras/CUPTI/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/extras/Debugger/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/nvvm/lib64:/opt/nvidia/hpc_sdk/Linux_x86_64/26.5/cuda/13.2/lib64:/opt/cray/pe/papi/7.3.0.1/lib64:/opt/cray/libfabric/2.3.1/lib64:/opt/cray/libfabric/default/lib64",
+        "NCCL_NET": "AWS Libfabric",
+        "NCCL_SOCKET_IFNAME": "hsn",
+        "NCCL_NET_GDR_LEVEL": "PHB",
+        "FI_CXI_DISABLE_HOST_REGISTER": "1",
+        "FI_CXI_RDZV_THRESHOLD": "0",
+        "NCCL_GRAPH_REGISTER": "0",
+        "NCCL_LOCAL_REGISTER": "0"
+      }
+    }
+  }
+}

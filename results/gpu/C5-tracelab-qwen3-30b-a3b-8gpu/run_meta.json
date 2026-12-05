@@ -1,0 +1,123 @@
+{
+  "args": {
+    "config": "C5",
+    "platform": "gpu",
+    "devices": 8,
+    "model": "Qwen/Qwen3-30B-A3B",
+    "workload": "tracelab",
+    "dataset_path": "/pscratch/sd/t/th752/data/tracelab_500.jsonl",
+    "concurrency": [
+      64,
+      32,
+      16,
+      8,
+      4
+    ],
+    "num_prompts": 500,
+    "reps": 1,
+    "name": null,
+    "port": 8000,
+    "startup_timeout": 1200,
+    "skip_existing": true,
+    "no_warmup": false,
+    "extra_server_args": "",
+    "server_env": {},
+    "c4_layout": null,
+    "profile": null,
+    "profile_prompts": null,
+    "dry_run": false
+  },
+  "server_cmd": [
+    "vllm",
+    "serve",
+    "Qwen/Qwen3-30B-A3B",
+    "--max-model-len",
+    "32768",
+    "--max-num-seqs",
+    "256",
+    "--no-enable-prefix-caching",
+    "--generation-config",
+    "vllm",
+    "--tensor-parallel-size",
+    "4",
+    "--enable-expert-parallel",
+    "--port",
+    "8100"
+  ],
+  "server_env": {},
+  "hostname": "nid003229",
+  "vllm": "0.33.0",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "nccl": "2.30.7",
+  "probe_errors": [
+    "ModuleNotFoundError(\"No module named 'jax'\")"
+  ],
+  "gpus": [
+    "NVIDIA A100-SXM4-40GB, 580.196.07",
+    "NVIDIA A100-SXM4-40GB, 580.196.07",
+    "NVIDIA A100-SXM4-40GB, 580.196.07",
+    "NVIDIA A100-SXM4-40GB, 580.196.07"
+  ],
+  "nodes": [
+    "nid003229",
+    "nid003232"
+  ],
+  "server_cmds": {
+    "server": {
+      "node": "nid003229",
+      "cmd": [
+        "vllm",
+        "serve",
+        "Qwen/Qwen3-30B-A3B",
+        "--max-model-len",
+        "32768",
+        "--max-num-seqs",
+        "256",
+        "--no-enable-prefix-caching",
+        "--generation-config",
+        "vllm",
+        "--tensor-parallel-size",
+        "4",
+        "--enable-expert-parallel",
+        "--port",
+        "8100"
+      ],
+      "env": {}
+    },
+    "server_node1": {
+      "node": "nid003232",
+      "cmd": [
+        "vllm",
+        "serve",
+        "Qwen/Qwen3-30B-A3B",
+        "--max-model-len",
+        "32768",
+        "--max-num-seqs",
+        "256",
+        "--no-enable-prefix-caching",
+        "--generation-config",
+        "vllm",
+        "--tensor-parallel-size",
+        "4",
+        "--enable-expert-parallel",
+        "--port",
+        "8100"
+      ],
+      "env": {}
+    },
+    "proxy": {
+      "node": "nid003229",
+      "cmd": [
+        "/pscratch/sd/t/th752/envs/cs5470-ep/bin/python",
+        "/pscratch/sd/t/th752/cs5470-ep/scripts/lb_proxy.py",
+        "--port",
+        "8000",
+        "--upstream",
+        "http://localhost:8100",
+        "http://nid003232:8100"
+      ],
+      "env": {}
+    }
+  }
+}
