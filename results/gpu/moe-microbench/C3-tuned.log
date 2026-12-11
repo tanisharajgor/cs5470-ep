@@ -1,0 +1,33 @@
+W1211 11:59:16.074000 1545600 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1211 11:59:16.075000 1545600 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1211 11:59:16.076000 1545600 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+Namespace(model='Qwen/Qwen3-30B-A3B', tp_size=4, enable_expert_parallel=True, dtype='auto', use_deep_gemm=False, save_dir='./', seed=0, batch_size=[1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024], tune=False, trust_remote_code=False, model_prefix=None)
+2026-12-11 11:59:26,810	INFO worker.py:2025 -- Started a local Ray instance.
+[36m(pid=1546220)[0m W1211 11:59:32.804000 1546220 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+[36m(pid=1546220)[0m W1211 11:59:32.805000 1546220 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+[36m(pid=1546220)[0m W1211 11:59:32.806000 1546220 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+Batch size: 1, config: {'BLOCK_SIZE_M': 16, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 64, 'num_warps': 4, 'num_stages': 4}
+Kernel time: 87.14 us
+Batch size: 2, config: {'BLOCK_SIZE_M': 16, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 64, 'num_warps': 4, 'num_stages': 4}
+Kernel time: 135.39 us
+Batch size: 4, config: {'BLOCK_SIZE_M': 16, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 64, 'num_warps': 4, 'num_stages': 4}
+Kernel time: 187.13 us
+Batch size: 8, config: {'BLOCK_SIZE_M': 16, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 64, 'num_warps': 4, 'num_stages': 4}
+Kernel time: 233.74 us
+Batch size: 16, config: {'BLOCK_SIZE_M': 16, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 64, 'num_warps': 4, 'num_stages': 4}
+Kernel time: 248.82 us
+Batch size: 32, config: {'BLOCK_SIZE_M': 16, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 64, 'num_warps': 4, 'num_stages': 4}
+Kernel time: 251.70 us
+Batch size: 64, config: {'BLOCK_SIZE_M': 32, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 1, 'num_warps': 4, 'num_stages': 2}
+Kernel time: 260.42 us
+Batch size: 128, config: {'BLOCK_SIZE_M': 32, 'BLOCK_SIZE_N': 64, 'BLOCK_SIZE_K': 128, 'GROUP_SIZE_M': 1, 'num_warps': 4, 'num_stages': 2}
+Kernel time: 276.14 us
+Batch size: 256, config: {'BLOCK_SIZE_M': 64, 'BLOCK_SIZE_N': 128, 'BLOCK_SIZE_K': 64, 'GROUP_SIZE_M': 1, 'num_warps': 4, 'num_stages': 4}
+Kernel time: 299.17 us
+Batch size: 512, config: {'BLOCK_SIZE_M': 64, 'BLOCK_SIZE_N': 128, 'BLOCK_SIZE_K': 64, 'GROUP_SIZE_M': 1, 'num_warps': 4, 'num_stages': 4}
+Kernel time: 352.65 us
+Batch size: 1024, config: {'BLOCK_SIZE_M': 64, 'BLOCK_SIZE_N': 256, 'BLOCK_SIZE_K': 64, 'GROUP_SIZE_M': 1, 'num_warps': 4, 'num_stages': 3}
+Kernel time: 500.09 us
+[36m(pid=1546253)[0m W1211 11:59:32.818000 1546253 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead[32m [repeated 3x across cluster] (Ray deduplicates logs by default. Set RAY_DEDUP_LOGS=0 to disable log deduplication, or see https://docs.ray.io/en/master/ray-observability/user-guides/configure-logging.html#log-deduplication for more options.)[0m
+[36m(pid=1546253)[0m W1211 11:59:32.819000 1546253 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead[32m [repeated 3x across cluster][0m
+[36m(pid=1546253)[0m W1211 11:59:32.820000 1546253 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead[32m [repeated 3x across cluster][0m
