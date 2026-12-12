@@ -1,0 +1,70 @@
+{
+  "args": {
+    "config": "C2",
+    "platform": "gpu",
+    "devices": 4,
+    "model": "Qwen/Qwen3-30B-A3B",
+    "workload": "sharegpt",
+    "dataset_path": "/pscratch/sd/a/anishkar/data/ShareGPT_V3_unfiltered_cleaned_split.json",
+    "concurrency": [
+      16,
+      64,
+      128,
+      256,
+      512
+    ],
+    "num_prompts": 1000,
+    "reps": 1,
+    "name": "C2-sharegpt-optimized-b16384",
+    "port": 8000,
+    "startup_timeout": 1200,
+    "skip_existing": false,
+    "no_warmup": false,
+    "extra_server_args": "--max-num-batched-tokens 16384 --max-num-seqs 512",
+    "server_env": {
+      "VLLM_TUNED_CONFIG_FOLDER": "/pscratch/sd/a/anishkar/cs5470-ep-clean/configs/moe_tuning"
+    },
+    "c4_layout": null,
+    "profile": null,
+    "profile_prompts": null,
+    "dry_run": false
+  },
+  "server_cmd": [
+    "vllm",
+    "serve",
+    "Qwen/Qwen3-30B-A3B",
+    "--data-parallel-size",
+    "4",
+    "--enable-expert-parallel",
+    "--max-model-len",
+    "4096",
+    "--max-num-seqs",
+    "256",
+    "--no-enable-prefix-caching",
+    "--generation-config",
+    "vllm",
+    "--port",
+    "8000",
+    "--max-num-batched-tokens",
+    "16384",
+    "--max-num-seqs",
+    "512"
+  ],
+  "server_env": {
+    "VLLM_TUNED_CONFIG_FOLDER": "/pscratch/sd/a/anishkar/cs5470-ep-clean/configs/moe_tuning"
+  },
+  "hostname": "nid003372",
+  "vllm": "0.33.0",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "nccl": "2.30.7",
+  "probe_errors": [
+    "ModuleNotFoundError(\"No module named 'jax'\")"
+  ],
+  "gpus": [
+    "NVIDIA A100-SXM4-40GB, 580.196.11",
+    "NVIDIA A100-SXM4-40GB, 580.196.11",
+    "NVIDIA A100-SXM4-40GB, 580.196.11",
+    "NVIDIA A100-SXM4-40GB, 580.196.11"
+  ]
+}
