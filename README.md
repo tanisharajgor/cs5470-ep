@@ -42,9 +42,9 @@ server flags, run command, result folder, status, and CCL-Bench export/plots.
 | C5 | Two C3 replicas + proxy | [gpu/c5.md](docs/gpu/c5.md) | 6/6 points, c8–256 | [tpu/c5.md](docs/tpu/c5.md) |
 | C6 | GPU: best of C4/C5 + other all-to-all backend or `--enable-dbo`; TPU: C3 + fused EP MoE kernel | after C4/C5 | not started | [tpu/c6.md](docs/tpu/c6.md) |
 
-No TPU sweep has been run yet. The TPU scripts are dry-run tested only (see each TPU doc's status row).
+TPU runbooks document the ShareGPT and TraceLab launches, including TPU-specific C2 sharding and C5 libtpu overrides. Check committed result JSONs and `run_meta.json` for actual sweep coverage; the documentation archive does not include results. C6 defaults to four chips in the runner; the eight-chip comparison explicitly uses `--devices 8`.
 
-All runs so far: ShareGPT, 500 prompts per point, one repeat; concurrency 1–256 for C1–C3, 8–256 for C4/C5.
+Both workloads use 500 prompts per point and one repeat in the documented TPU commands. ShareGPT sweeps c256–c1; TraceLab defaults to c64–c4. Actual completed points may differ.
 
 ## Workloads
 
@@ -60,12 +60,13 @@ Every config can run every workload. Pick one with `--workload`. Model, server s
 - **ShareGPT** ([card](workloads/sharegpt/README.md)): vLLM's built-in ShareGPT sampler takes the first human turn of each conversation as the prompt and the length of the first assistant turn as the output length. It drops prompts over 1,024 tokens or totals over 2,048, and uses 500 prompts with seed 0. Outputs are forced to exactly that length with `--ignore-eos`, so GPU and TPU generate the same tokens.
 - **TraceLab** ([card](workloads/tracelab/README.md)): the trace has token counts but no text. [`scripts/prepare_tracelab.py`](scripts/prepare_tracelab.py) keeps the rounds whose full context plus output fit in 32k tokens (7% of them), samples 500 with seed 0, and writes for each a synthetic prompt of exactly that many Qwen3 tokens (random common words) plus its real output length. vLLM's custom dataset mode (`--dataset-name custom --custom-output-len -1`) then sends them and forces each output length. This models an agent turn without prefix caching: the whole conversation so far is prefilled, then a short reply is generated.
 
-To run TraceLab, build the prompt file once (two commands in [the card's section 5](workloads/tracelab/README.md#5-how-to-run)), then `python scripts/run_workload.py --config C3 --workload tracelab`.
+For TPU, follow [dataset setup](docs/tpu/setup.md#tracelab-agentx-dataset) and the configuration-specific commands (especially C2 and C5). To run TraceLab, build the prompt file once (two commands in [the card's section 5](workloads/tracelab/README.md#5-how-to-run)), then `python scripts/run_workload.py --config C3 --workload tracelab`.
 
 ## Quick start (Perlmutter compute node or TPU VM, env active)
 ```bash
 python scripts/run_workload.py --config C1 --concurrency 256 128 64 32 16                  # GPU
-python scripts/run_workload.py --platform tpu --config C1 --concurrency 256 128 64 32 16   # TPU
+python -u scripts/run_workload.py --platform tpu --config C1 --workload sharegpt --devices 4 --concurrency 256 128 64 32 16 8 4 2 1 --reps 1 --skip-existing
+python -u scripts/run_workload.py --platform tpu --config C1 --workload tracelab --devices 4 --concurrency 64 32 16 8 4 --reps 1 --skip-existing
 python scripts/run_workload.py --config C4                                                  # 8 GPUs, inside salloc -N 2
 python analysis/plot_throughput.py
 ```
