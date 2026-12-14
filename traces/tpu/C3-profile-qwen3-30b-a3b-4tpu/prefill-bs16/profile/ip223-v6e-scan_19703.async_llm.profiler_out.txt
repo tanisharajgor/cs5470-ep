@@ -1,0 +1,56 @@
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+<built-in method get of _queue.SimpleQueue object at...        40.66%        1.122s        40.66%        1.122s     140.255ms             8  
+                                threading.py(359): wait        12.50%     344.883ms        12.50%     344.883ms     344.883ms             1  
+<built-in method get of _queue.SimpleQueue object at...        12.48%     344.492ms        12.48%     344.492ms     344.492ms             1  
+                           asyncio/runners.py(118): run        10.61%     292.685ms        12.50%     344.860ms     344.860ms             1  
+<built-in method acquire of _thread.lock object at 0...        10.16%     280.318ms        10.16%     280.318ms       3.047ms            92  
+              concurrent/futures/thread.py(90): _worker         7.59%     209.576ms        62.50%        1.725s     344.926ms             5  
+<built-in method encode_batch of tokenizers.Tokenize...         0.50%      13.843ms         0.50%      13.843ms       2.769ms             5  
+      prometheus_client/exposition.py(294): sample_line         0.39%      10.836ms         1.31%      36.132ms      18.819us          1920  
+<built-in method encode_batch of tokenizers.Tokenize...         0.38%      10.487ms         0.38%      10.487ms       2.622ms             4  
+<built-in method encode_batch of tokenizers.Tokenize...         0.37%      10.339ms         0.37%      10.339ms       2.585ms             4  
+<built-in method encode_batch of tokenizers.Tokenize...         0.32%       8.842ms         0.32%       8.842ms       2.947ms             3  
+prometheus_client/exposition.py(283): generate_lates...         0.18%       4.839ms         2.23%      61.439ms      15.360ms             4  
+<built-in method match of re.Pattern object at 0x6ff...         0.15%       4.049ms         0.15%       4.049ms       0.318us         12744  
+prometheus_client/openmetrics/exposition.py(219): _e...         0.12%       3.283ms         0.19%       5.187ms       1.030us          5036  
+prometheus_client/validation.py(94): _is_valid_legac...         0.12%       3.260ms         0.24%       6.727ms       1.336us          5036  
+prometheus_client/openmetrics/exposition.py(196): es...         0.11%       2.906ms         0.37%      10.180ms       2.022us          5036  
+         prometheus_client/utils.py(9): floatToGoString         0.10%       2.874ms         0.17%       4.665ms       1.471us          3172  
+      prometheus_client/metrics.py(694): _child_samples         0.10%       2.654ms         0.24%       6.682ms      79.546us            84  
+<built-in method format of str object at 0x6ffe6fbbd...         0.10%       2.630ms         0.10%       2.630ms       0.287us          9180  
+                                threading.py(355): wait         0.10%       2.630ms         0.10%       2.672ms       2.672ms             1  
+      prometheus_client/metrics.py(278): _multi_samples         0.09%       2.412ms         0.14%       3.964ms       2.257us          1756  
+    uvicorn/protocols/http/httptools_impl.py(468): send         0.08%       2.273ms         0.25%       6.772ms      75.244us            90  
+<built-in method replace of str object at 0x6ffe6710...         0.07%       2.039ms         0.07%       2.039ms       0.129us         15860  
+              prometheus_client/metrics.py(89): collect         0.06%       1.748ms         0.60%      16.463ms      91.464us           180  
+                                <built-in function len>         0.06%       1.745ms         0.06%       1.745ms       0.105us         16612  
+<built-in method flush of _io.TextIOWrapper object a...         0.06%       1.710ms         0.06%       1.710ms      74.327us            23  
+                                  <string>(1): <lambda>         0.06%       1.577ms         0.09%       2.499ms       0.450us          5551  
+prometheus_client/openmetrics/exposition.py(173): es...         0.06%       1.577ms         0.16%       4.357ms       1.630us          2672  
+                         zmq/sugar/socket.py(638): send         0.04%       1.215ms         0.04%       1.215ms      18.135us            67  
+      prometheus_client/metrics_core.py(35): add_sample         0.04%       1.211ms         0.08%       2.262ms       1.219us          1856  
+prometheus_client/validation.py(50): _is_valid_legac...         0.04%       1.164ms         0.09%       2.525ms       0.945us          2672  
+vllm/entrypoints/serve/engine/protocol.py(44): __log...         0.04%       1.041ms         0.07%       2.014ms      11.442us           176  
+fastapi/dependencies/utils.py(598): solve_dependenci...         0.03%     956.278us         0.14%       3.968ms     107.230us            37  
+                   prometheus_client/values.py(39): get         0.03%     925.660us         0.04%       1.120ms       0.727us          1540  
+               vllm/v1/metrics/loggers.py(1152): record         0.03%     925.460us         0.08%       2.104ms     300.631us             7  
+<built-in method __new__ of type object at 0xc9f368>...         0.03%     910.910us         0.03%     910.910us       0.165us          5528  
+<built-in method append of list object at 0x6ffa4700...         0.03%     909.980us         0.03%     909.980us       0.149us          6120  
+                               <built-in function repr>         0.03%     879.209us         0.03%     879.209us       0.285us          3087  
+                     starlette/routing.py(251): matches         0.03%     874.149us         0.06%       1.571ms       1.678us           936  
+                             <built-in function sorted>         0.03%     756.759us         0.03%     756.759us       0.360us          2105  
+transformers/tokenization_utils_tokenizers.py(980): ...         0.03%     692.309us         1.65%      45.404ms       2.838ms            16  
+      prometheus_client/metrics.py(272): _multi_samples         0.03%     690.589us         0.27%       7.517ms      42.712us           176  
+                         <built-in function isinstance>         0.02%     646.890us         0.03%     798.630us       0.232us          3436  
+                           contextlib.py(481): __init__         0.02%     632.970us         0.02%     638.680us      10.138us            63  
+           starlette/responses.py(255): stream_response         0.02%     608.290us         0.15%       4.100ms     256.255us            16  
+<built-in method items of dict object at 0x6ffa46b62...         0.02%     604.279us         0.02%     604.279us       0.150us          4036  
+<built-in method find of str object at 0x6ffa44afaa6...         0.02%     553.370us         0.02%     553.370us       0.179us          3084  
+          prometheus_client/values.py(43): get_exemplar         0.02%     518.280us         0.02%     682.310us       0.497us          1372  
+       <built-in method join of str object at 0xd66828>         0.02%     499.810us         0.02%     499.810us       0.265us          1888  
+transformers/tokenization_utils_tokenizers.py(784): ...         0.02%     473.499us         0.02%     481.489us      30.093us            16  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 2.759s
+

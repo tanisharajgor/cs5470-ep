@@ -1,0 +1,941 @@
+$ vllm serve Qwen/Qwen3-30B-A3B --tensor-parallel-size 4 --enable-expert-parallel --max-model-len 4096 --max-num-seqs 256 --no-enable-prefix-caching --generation-config vllm --port 8000 --profiler-config '{"profiler": "torch", "torch_profiler_dir": "/home/ishapatil/cs5470-ep/traces/tpu/C3-profile-qwen3-30b-a3b-4tpu/_profiler"}'
+Unable to poll TPU GCE Metadata. Got status code: 404 and content: <!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 404 (Not Found)!!1</title>
+  <style>
+    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 22px;overflow:hidden}ins{color:#777;text-decoration:none}a img{border:0}@media screen and (max-width:772px){body{background:none;margin-top:0;max-width:none;padding-right:0}}#logo{background:url(//www.google.com/images/branding/googlelogo/1x/googlelogo_color_150x54dp.png) no-repeat;margin-left:-5px}@media only screen and (min-resolution:192dpi){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat 0% 0%/100% 100%;-moz-border-image:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) 0}}@media only screen and (-webkit-min-device-pixel-ratio:2){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat;-webkit-background-size:100% 100%}}#logo{display:inline-block;height:54px;width:150px}
+  </style>
+  <a href=//www.google.com/><span id=logo aria-label=Google></span></a>
+  <p><b>404.</b> <ins>That’s an error.</ins>
+  <p>The requested URL <code>/computeMetadata/v1/instance/attributes/instance-id</code> was not found on this server.  <ins>That’s all we know.</ins>
+
+Pin memory is not supported on TPU.
+Module torchcodec.decoders was found but failed to import
+Traceback (most recent call last):
+  File "/home/ishapatil/vllm-env/lib/python3.12/site-packages/vllm/utils/import_utils.py", line 413, in _has_module
+    if importlib.util.find_spec(module_name) is None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib.util>", line 91, in find_spec
+ModuleNotFoundError: No module named 'torchcodec'
+Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+Load format `runai_streamer` is already registered, and will be overwritten by the new loader class `<class 'tpu_inference.models.vllm.vllm_model_loader.RunaiIncrementalModelLoader'>`.
+(APIServer pid=19703) INFO 12-14 06:09:24 [startup.py:38] 
+(APIServer pid=19703) INFO 12-14 06:09:24 [startup.py:38]        █     █     █▄   ▄█
+(APIServer pid=19703) INFO 12-14 06:09:24 [startup.py:38]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.35.0
+(APIServer pid=19703) INFO 12-14 06:09:24 [startup.py:38]   █▄█▀ █     █     █     █  model   Qwen/Qwen3-30B-A3B
+(APIServer pid=19703) INFO 12-14 06:09:24 [startup.py:38]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=19703) INFO 12-14 06:09:24 [startup.py:38] 
+(APIServer pid=19703) INFO 12-14 06:09:24 [startup.py:96] non-default args: {'model_tag': 'Qwen/Qwen3-30B-A3B', 'model': 'Qwen/Qwen3-30B-A3B', 'max_model_len': 4096, 'generation_config': 'vllm', 'tensor_parallel_size': 4, 'enable_expert_parallel': True, 'enable_prefix_caching': False, 'max_num_seqs': 256, 'profiler_config': ProfilerConfig(profiler='torch', torch_profiler_dir='/home/ishapatil/cs5470-ep/traces/tpu/C3-profile-qwen3-30b-a3b-4tpu/_profiler', torch_profiler_activities=None, proton_profiler_dir='', proton_context='shadow', proton_data='tree', proton_backend=None, proton_mode=None, proton_hook=None, proton_output_format=None, proton_graph_attribution=False, torch_profiler_with_stack=True, torch_profiler_with_flops=False, torch_profiler_use_gzip=True, torch_profiler_dump_cuda_time_total=True, torch_profiler_record_shapes=False, torch_profiler_with_memory=False, capture_torch_profiler=False, detailed_trace_annotation=False, ignore_frontend=False, delay_iterations=0, max_iterations=0, warmup_iterations=0, active_iterations=5, wait_iterations=0)}
+(APIServer pid=19703) INFO 12-14 06:09:25 [model.py:788] Resolved architecture: Qwen3MoeForCausalLM
+(APIServer pid=19703) INFO 12-14 06:09:25 [model.py:2434] Using max model len 4096
+(APIServer pid=19703) WARNING 12-14 06:09:26 [vllm.py:1936] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(APIServer pid=19703) INFO 12-14 06:09:26 [kernel.py:601] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'], rotary_embedding=['native'], rotary_embedding_query_only=['native'])
+(APIServer pid=19703) INFO 12-14 06:09:26 [tpu_platform.py:345] Initialized sharding configuration: ShardingConfigManager(total_devices=4, sharding_strategy=ShardingStrategy(tensor_parallelism=4, expert_parallelism=1, sequence_parallelism=1, data_parallelism=1, attention_data_parallelism=1, attention_data_expert_parallelism=1, decode_context_parallelism=1, prefill_context_parallelism=1), mm_encoder_tp_mode=weights, device_indexes=None)
+(APIServer pid=19703) INFO 12-14 06:09:26 [tpu_platform.py:503] Force using UniProcExecutor for JAX on single host without pipeline parallelism.
+(APIServer pid=19703) INFO 12-14 06:09:26 [tpu_platform.py:184] Disabled vLLM UniProc EngineCore startup thread cap (vllm#58946) on TPU.
+(APIServer pid=19703) INFO 12-14 06:09:26 [compilation.py:446] Enabled custom fusions: norm_quant, act_quant
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 1610.04it/s]
+(APIServer pid=19703) INFO 12-14 06:09:30 [numa_utils.py:575] Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+Unable to poll TPU GCE Metadata. Got status code: 404 and content: <!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 404 (Not Found)!!1</title>
+  <style>
+    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 22px;overflow:hidden}ins{color:#777;text-decoration:none}a img{border:0}@media screen and (max-width:772px){body{background:none;margin-top:0;max-width:none;padding-right:0}}#logo{background:url(//www.google.com/images/branding/googlelogo/1x/googlelogo_color_150x54dp.png) no-repeat;margin-left:-5px}@media only screen and (min-resolution:192dpi){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat 0% 0%/100% 100%;-moz-border-image:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) 0}}@media only screen and (-webkit-min-device-pixel-ratio:2){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat;-webkit-background-size:100% 100%}}#logo{display:inline-block;height:54px;width:150px}
+  </style>
+  <a href=//www.google.com/><span id=logo aria-label=Google></span></a>
+  <p><b>404.</b> <ins>That’s an error.</ins>
+  <p>The requested URL <code>/computeMetadata/v1/instance/attributes/instance-id</code> was not found on this server.  <ins>That’s all we know.</ins>
+
+Pin memory is not supported on TPU.
+Module torchcodec.decoders was found but failed to import
+Traceback (most recent call last):
+  File "/home/ishapatil/vllm-env/lib/python3.12/site-packages/vllm/utils/import_utils.py", line 413, in _has_module
+    if importlib.util.find_spec(module_name) is None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib.util>", line 91, in find_spec
+ModuleNotFoundError: No module named 'torchcodec'
+Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+(EngineCore pid=19979) INFO 12-14 06:09:37 [attention_interface.py:60] Using default RPA kernel
+(EngineCore pid=19979) INFO 12-14 06:09:37 [tpu_platform.py:289] Automatically using fp8_e5m2 for FP8 KV cache on TPU v6e.
+(EngineCore pid=19979) INFO 12-14 06:09:37 [tpu_platform.py:289] Automatically using fp8_e5m2 for FP8 KV cache on TPU v6e.
+(EngineCore pid=19979) INFO 12-14 06:09:37 [tpu_platform.py:289] Automatically using fp8_e5m2 for FP8 KV cache on TPU v6e.
+(EngineCore pid=19979) INFO 12-14 06:09:37 [tpu_platform.py:289] Automatically using fp8_e5m2 for FP8 KV cache on TPU v6e.
+(EngineCore pid=19979) INFO 12-14 06:09:37 [tpu_platform.py:289] Automatically using fp8_e5m2 for FP8 KV cache on TPU v6e.
+(EngineCore pid=19979) INFO 12-14 06:09:37 [tpu_platform.py:289] Automatically using fp8_e5m2 for FP8 KV cache on TPU v6e.
+(EngineCore pid=19979) INFO 12-14 06:09:37 [tpu_platform.py:289] Automatically using fp8_e5m2 for FP8 KV cache on TPU v6e.
+(EngineCore pid=19979) INFO 12-14 06:09:39 [__init__.py:116] Registered model loader `<class 'tpu_inference.models.jax.utils.weight_utils.JaxDummyModelLoader'>` with load format `jax_dummy`
+(EngineCore pid=19979) INFO 12-14 06:09:39 [__init__.py:116] Registered model loader `<class 'tpu_inference.models.common.pathways_dummy_loader.PathwaysDummyModelLoader'>` with load format `pathways_dummy`
+(EngineCore pid=19979) INFO 12-14 06:09:39 [__init__.py:116] Registered model loader `<class 'tpu_inference.models.vllm.vllm_model_loader.IncrementalModelLoader'>` with load format `tpu_streaming_loader`
+(EngineCore pid=19979) WARNING 12-14 06:09:39 [__init__.py:105] Load format `runai_streamer` is already registered, and will be overwritten by the new loader class `<class 'tpu_inference.models.vllm.vllm_model_loader.RunaiIncrementalModelLoader'>`.
+(EngineCore pid=19979) INFO 12-14 06:09:39 [__init__.py:116] Registered model loader `<class 'tpu_inference.models.vllm.vllm_model_loader.RunaiIncrementalModelLoader'>` with load format `runai_streamer`
+(EngineCore pid=19979) INFO 12-14 06:09:39 [registry.py:210] Registered new attention backend: FLYWHEEL -> tpu_inference.layers.vllm.backends.flywheel.FlywheelPallasAttentionBackend
+(EngineCore pid=19979) INFO 12-14 06:09:39 [core.py:156] Initializing a V1 LLM engine (v0.35.0) with config: model='Qwen/Qwen3-30B-A3B', speculative_config=None, tokenizer='Qwen/Qwen3-30B-A3B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=4, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=None, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen3-30B-A3B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'eager', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::short_conv', 'vllm::zaya_cca', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::qwen_gdn_attention_core_fused_norm_rocm', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::nemotron_shortcut_gdp', 'vllm::nemotron_shortcut_sdsa_indexer', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::step5_csa_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': None, 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'use_breakable_cudagraph': False, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'prefill_cudagraph_capture_token_sizes': None, 'max_prefill_cudagraph_capture_tokens': None, 'decode_cudagraph_capture_request_sizes': None, 'max_decode_cudagraph_capture_requests': None, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'], rotary_embedding=['native'], rotary_embedding_query_only=['native']), enable_flashinfer_autotune=True, enable_flashinfer_mm_encoder_autotune=False, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', step5_attention_backend='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False)
+(EngineCore pid=19979) INFO 12-14 06:09:39 [tpu_worker.py:263] Profiling enabled. Traces will be saved to: /home/ishapatil/cs5470-ep/traces/tpu/C3-profile-qwen3-30b-a3b-4tpu/_profiler
+(EngineCore pid=19979) INFO 12-14 06:09:43 [parallel_state.py:1981] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/tmp_m81dz3a backend=gloo
+(EngineCore pid=19979) INFO 12-14 06:09:43 [parallel_state.py:2461] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(EngineCore pid=19979) INFO 12-14 06:09:44 [utils.py:450] Use customized mesh: Mesh('data': 1, 'model': 4, axis_types=(Auto, Auto))
+(EngineCore pid=19979) INFO 12-14 06:09:44 [tpu_runner.py:925] Init mesh | mesh=Mesh('data': 1, 'model': 4, axis_types=(Auto, Auto))
+(EngineCore pid=19979) INFO 12-14 06:09:44 [utils.py:225] Prepared token paddings: [16, 32, 64, 128, 256, 512, 1024, 2048]
+(EngineCore pid=19979) INFO 12-14 06:09:44 [utils.py:171] Prepared request paddings: [8, 16, 32, 64, 128, 256]
+(EngineCore pid=19979) INFO 12-14 06:09:44 [utils.py:190] Prepared attn request paddings: [256]
+(EngineCore pid=19979) INFO 12-14 06:09:44 [compilation_manager.py:93] Enabling JAX compile cache.
+(EngineCore pid=19979) INFO 12-14 06:09:44 [tpu_worker.py:501] Init worker | rank=0 | is_first_rank=True | is_last_rank=True | topology_order_id=0 | is_driver_worker=True | hbm=[(0.0, 31.24), (0.0, 31.24), (0.0, 31.24), (0.0, 31.24)]GiB |self.devices=[TpuDevice(id=0, process_index=0, coords=(0,0,0), core_on_chip=0), TpuDevice(id=1, process_index=0, coords=(1,0,0), core_on_chip=0), TpuDevice(id=2, process_index=0, coords=(0,1,0), core_on_chip=0), TpuDevice(id=3, process_index=0, coords=(1,1,0), core_on_chip=0)] | total devices=[TpuDevice(id=0, process_index=0, coords=(0,0,0), core_on_chip=0), TpuDevice(id=1, process_index=0, coords=(1,0,0), core_on_chip=0), TpuDevice(id=2, process_index=0, coords=(0,1,0), core_on_chip=0), TpuDevice(id=3, process_index=0, coords=(1,1,0), core_on_chip=0)] | local_devices=[TpuDevice(id=0, process_index=0, coords=(0,0,0), core_on_chip=0), TpuDevice(id=1, process_index=0, coords=(1,0,0), core_on_chip=0), TpuDevice(id=2, process_index=0, coords=(0,1,0), core_on_chip=0), TpuDevice(id=3, process_index=0, coords=(1,1,0), core_on_chip=0)]
+(EngineCore pid=19979) INFO 12-14 06:09:44 [tpu_platform.py:289] Automatically using fp8_e5m2 for FP8 KV cache on TPU v6e.
+(EngineCore pid=19979) INFO 12-14 06:09:44 [tpu_platform.py:289] Automatically using fp8_e5m2 for FP8 KV cache on TPU v6e.
+(EngineCore pid=19979) INFO 12-14 06:09:44 [model_loader.py:708] Loading model with MODEL_IMPL_TYPE=auto
+(EngineCore pid=19979) INFO 12-14 06:09:44 [model_loader.py:752] Resolved MODEL_IMPL_TYPE 'auto' to 'vllm'
+(EngineCore pid=19979) INFO 12-14 06:09:45 [tpu_platform.py:261] Cannot use None backend on TPU. Setting to FLASH_ATTN.
+(EngineCore pid=19979) INFO 12-14 06:09:45 [tpu_platform.py:264] Using FLASH_ATTN backend.
+(EngineCore pid=19979) INFO 12-14 06:09:45 [moe.py:103] [MoE]: Using GMM EP kernel
+(EngineCore pid=19979) INFO 12-14 06:09:45 [base_loader.py:149] Initializing model took 0.586986 seconds
+(EngineCore pid=19979) INFO 12-14 06:09:46 [weight_utils.py:1090] Filesystem type for checkpoints: EXT4. Checkpoint size: 56.87 GiB. Available RAM: 693.03 GiB.
+(EngineCore pid=19979) INFO 12-14 06:09:46 [weight_utils.py:1113] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/16 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:   6% Completed | 1/16 [00:00<00:05,  2.52it/s]
+Loading safetensors checkpoint shards:  12% Completed | 2/16 [00:00<00:06,  2.02it/s]
+Loading safetensors checkpoint shards:  19% Completed | 3/16 [00:01<00:06,  1.91it/s]
+Loading safetensors checkpoint shards:  25% Completed | 4/16 [00:02<00:06,  1.86it/s]
+Loading safetensors checkpoint shards:  31% Completed | 5/16 [00:02<00:05,  1.85it/s]
+Loading safetensors checkpoint shards:  38% Completed | 6/16 [00:03<00:05,  1.84it/s]
+Loading safetensors checkpoint shards:  44% Completed | 7/16 [00:03<00:04,  1.84it/s]
+Loading safetensors checkpoint shards:  50% Completed | 8/16 [00:04<00:04,  1.84it/s]
+Loading safetensors checkpoint shards:  56% Completed | 9/16 [00:04<00:03,  1.85it/s]
+Loading safetensors checkpoint shards:  62% Completed | 10/16 [00:05<00:03,  1.85it/s]
+Loading safetensors checkpoint shards:  69% Completed | 11/16 [00:05<00:02,  1.86it/s]
+Loading safetensors checkpoint shards:  75% Completed | 12/16 [00:06<00:02,  1.86it/s]
+Loading safetensors checkpoint shards:  81% Completed | 13/16 [00:06<00:01,  1.88it/s]
+Loading safetensors checkpoint shards:  88% Completed | 14/16 [00:07<00:01,  1.88it/s]
+Loading safetensors checkpoint shards:  94% Completed | 15/16 [00:07<00:00,  1.88it/s]
+Loading safetensors checkpoint shards: 100% Completed | 16/16 [00:08<00:00,  2.37it/s]
+Loading safetensors checkpoint shards: 100% Completed | 16/16 [00:08<00:00,  1.96it/s]
+
+(EngineCore pid=19979) INFO 12-14 06:09:54 [default_loader.py:572] Loading weights took 8.19 seconds
+(EngineCore pid=19979) INFO 12-14 06:09:55 [moe_weights.py:254] w13_weight_w1 shape after padding: (128, 2048, 768)
+(EngineCore pid=19979) INFO 12-14 06:09:55 [moe_weights.py:255] w13_weight_w3 shape after padding: (128, 2048, 768)
+(EngineCore pid=19979) INFO 12-14 06:10:15 [vllm_model_wrapper.py:346] Total time to load model weights from storage to TPU: 30.67 seconds.
+(EngineCore pid=19979) INFO 12-14 06:10:15 [tpu_runner.py:1409] Cleared JIT caches after weight loading
+(EngineCore pid=19979) INFO 12-14 06:10:15 [tpu_runner.py:1411] Init model | hbm=[(14.25, 31.24), (14.25, 31.24), (14.25, 31.24), (14.25, 31.24)]GiB
+(EngineCore pid=19979) INFO 12-14 06:10:15 [tpu_platform.py:590] Using cache_config.block_size: 256 instead of overriding with _align_hybrid_block_size() since we set mamba_page_size_padded in kv_cache_manager.py
+(EngineCore pid=19979) WARNING 12-14 06:10:15 [kv_cache_manager.py:1063] Compilation num_layers = 48
+(EngineCore pid=19979) INFO 12-14 06:10:15 [utils.py:428] Using LBNHC KV cache layout.
+(EngineCore pid=19979) INFO 12-14 06:10:15 [tpu_worker.py:587] Memory statistics | total_hbm_limit_gb=124.97GiB | total_hbm_limit_cap_gb=114.97GiB | total_hbm_used_gb=56.98GiB | total_hbm_avail_gb=57.99GiB
+(EngineCore pid=19979) INFO 12-14 06:10:15 [kv_cache_utils.py:1218] TPU KV cache size: 633,344 tokens, Maximum concurrency for 4,096 tokens per request: 154.62x
+(EngineCore pid=19979) INFO 12-14 06:10:15 [compilation_manager.py:1136] Compiling sampling with different input shapes.
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:16 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.15 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 8, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 8, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.15 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:17 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:18 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:18 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:18 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:18 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:18 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.28 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:18 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 16, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:18 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 16, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.28 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:18 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:19 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:20 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.52 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:20 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 32, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:20 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 32, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.54 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 64, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:21 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 64, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:22 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:23 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.28 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:23 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 128, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:23 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 128, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.28 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:23 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:23 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:23 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': True} finished in 0.02 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False}
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': True, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': False, 'needs_top_p': False} finished in 0.03 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': False, 'logprobs': True, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.32 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:24 [compilation_manager.py:164] Precompile worker0 sample --> {'num_reqs': 256, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True}
+(EngineCore pid=19979) INFO 12-14 06:10:25 [compilation_manager.py:220] Compilation of worker0 sample --> {'num_reqs': 256, 'do_sampling': False, 'logprobs': False, 'allow_distributed_sampling': True, 'needs_top_k': True, 'needs_top_p': True} finished in 0.32 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:25 [compilation_manager.py:1247] Compiling gather_logprobs with different input shapes.
+(EngineCore pid=19979) INFO 12-14 06:10:25 [compilation_manager.py:164] Precompile worker0 gather_logprobs --> {'num_reqs': 8}
+(EngineCore pid=19979) INFO 12-14 06:10:25 [compilation_manager.py:220] Compilation of worker0 gather_logprobs --> {'num_reqs': 8} finished in 0.32 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:25 [compilation_manager.py:164] Precompile worker0 gather_logprobs --> {'num_reqs': 16}
+(EngineCore pid=19979) INFO 12-14 06:10:25 [compilation_manager.py:220] Compilation of worker0 gather_logprobs --> {'num_reqs': 16} finished in 0.31 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:25 [compilation_manager.py:164] Precompile worker0 gather_logprobs --> {'num_reqs': 32}
+(EngineCore pid=19979) INFO 12-14 06:10:26 [compilation_manager.py:220] Compilation of worker0 gather_logprobs --> {'num_reqs': 32} finished in 0.31 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:26 [compilation_manager.py:164] Precompile worker0 gather_logprobs --> {'num_reqs': 64}
+(EngineCore pid=19979) INFO 12-14 06:10:26 [compilation_manager.py:220] Compilation of worker0 gather_logprobs --> {'num_reqs': 64} finished in 0.56 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:26 [compilation_manager.py:164] Precompile worker0 gather_logprobs --> {'num_reqs': 128}
+(EngineCore pid=19979) INFO 12-14 06:10:26 [compilation_manager.py:220] Compilation of worker0 gather_logprobs --> {'num_reqs': 128} finished in 0.01 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:26 [compilation_manager.py:164] Precompile worker0 gather_logprobs --> {'num_reqs': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:26 [compilation_manager.py:220] Compilation of worker0 gather_logprobs --> {'num_reqs': 256} finished in 0.01 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:26 [compilation_manager.py:1311] Compiling compute_and_gather_prompt_logprobs with different input shapes.
+(EngineCore pid=19979) INFO 12-14 06:10:26 [compilation_manager.py:164] Precompile worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 16}
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:220] Compilation of worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 16} finished in 0.31 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:164] Precompile worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 32}
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:220] Compilation of worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 32} finished in 0.31 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:164] Precompile worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 64}
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:220] Compilation of worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 64} finished in 0.56 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:164] Precompile worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 128}
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:220] Compilation of worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 128} finished in 0.01 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:164] Precompile worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:220] Compilation of worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 256} finished in 0.01 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:164] Precompile worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 512}
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:220] Compilation of worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 512} finished in 0.01 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:164] Precompile worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 1024}
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:220] Compilation of worker0 compute_and_gather_prompt_logprobs --> {'num_tokens': 1024} finished in 0.01 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:27 [compilation_manager.py:1320] Skipping precompilation of compute_and_gather_prompt_logprobs for num_tokens=2048, as it exceeds the MAX_PRECOMPILE_PROMPT_TOKENS=1024 limit to avoid redundant host CPU JAX tracing for long sequence lengths.
+(EngineCore pid=19979) INFO 12-14 06:10:28 [compilation_manager.py:267] Warm-up call pass finished in 0.17 [secs] over 60 tasks.
+(EngineCore pid=19979) INFO 12-14 06:10:28 [kv_cache_manager.py:1348] Compact-mamba sizing was not set; defaulting mamba_num_blocks to 257 (max_num_reqs=256, spec_stride=1, divisor=1).
+(EngineCore pid=19979) INFO 12-14 06:10:28 [kv_cache_manager.py:1548] Hybrid KV cache layout: num_kv_cache_groups=1, num_kv_cache_tensors=1, kv_cache_config.num_blocks=2474, duplicate_shared_layers=False
+(EngineCore pid=19979) INFO 12-14 06:10:28 [kv_cache_manager.py:1576] Init kv-cache | num_total_layers=48 | num_blocks=[2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474, 2474] | regular_attn_layers=48 | regular_attn_shape=(num_blocks, (256, 4, 2, 128)) | regular_attn_sharding=NamedSharding(mesh=Mesh('data': 1, 'model': 4, axis_types=(Auto, Auto)), spec=P('data', None, 'model'), memory_kind=device) | regular_attn_dtype=bfloat16 | hbm=[(28.88, 31.24), (28.88, 31.24), (28.88, 31.24), (28.88, 31.24)]Gb
+(EngineCore pid=19979) INFO 12-14 06:10:28 [compilation_manager.py:275] Precompile all the subgraphs with possible input shapes.
+(EngineCore pid=19979) INFO 12-14 06:10:28 [compilation_manager.py:164] Precompile worker0 backbone --> {'num_tokens': 16, 'num_reqs': 256}
+(EngineCore pid=19979) WARNING 12-14 06:10:28 [decorators.py:683] Detected eager backend, disabling AOT compile.
+(EngineCore pid=19979) INFO 12-14 06:10:28 [monitor.py:40] [backbone] Starting torch.compile
+/home/ishapatil/vllm-env/lib/python3.12/site-packages/torchax/tensor.py:183: UserWarning: Explicitly requested dtype int64 requested in astype is not available, and will be truncated to dtype int32. To enable more dtypes, set the jax_enable_x64 configuration option or the JAX_ENABLE_X64 shell environment variable. See https://github.com/jax-ml/jax#current-gotchas for more.
+  res = jax_function(self._elem, *args, **kwargs)
+/home/ishapatil/vllm-env/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py:1069: UserWarning: torch.compile with fullgraph=True found no compiled frames. The frame was likely skipped (e.g., a non-infra torch dispatch mode was active, dynamo was disabled, or the frame was skipped. This may become an error in the future.
+  torch._dynamo.utils.warn_once(
+(EngineCore pid=19979) INFO 12-14 06:10:30 [monitor.py:62] [backbone] torch.compile and initial profiling/warmup run together took 2.46 s in total
+(EngineCore pid=19979) INFO 12-14 06:10:32 [compilation_manager.py:220] Compilation of worker0 backbone --> {'num_tokens': 16, 'num_reqs': 256} finished in 0.31 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:32 [compilation_manager.py:164] Precompile worker0 backbone --> {'num_tokens': 32, 'num_reqs': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:35 [compilation_manager.py:220] Compilation of worker0 backbone --> {'num_tokens': 32, 'num_reqs': 256} finished in 0.31 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:35 [compilation_manager.py:164] Precompile worker0 backbone --> {'num_tokens': 64, 'num_reqs': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:38 [compilation_manager.py:220] Compilation of worker0 backbone --> {'num_tokens': 64, 'num_reqs': 256} finished in 0.33 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:38 [compilation_manager.py:164] Precompile worker0 backbone --> {'num_tokens': 128, 'num_reqs': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:42 [compilation_manager.py:220] Compilation of worker0 backbone --> {'num_tokens': 128, 'num_reqs': 256} finished in 0.33 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:42 [compilation_manager.py:164] Precompile worker0 backbone --> {'num_tokens': 256, 'num_reqs': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:45 [compilation_manager.py:220] Compilation of worker0 backbone --> {'num_tokens': 256, 'num_reqs': 256} finished in 0.33 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:45 [compilation_manager.py:164] Precompile worker0 backbone --> {'num_tokens': 512, 'num_reqs': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:50 [compilation_manager.py:220] Compilation of worker0 backbone --> {'num_tokens': 512, 'num_reqs': 256} finished in 0.40 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:50 [compilation_manager.py:164] Precompile worker0 backbone --> {'num_tokens': 1024, 'num_reqs': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:53 [compilation_manager.py:220] Compilation of worker0 backbone --> {'num_tokens': 1024, 'num_reqs': 256} finished in 0.46 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:53 [compilation_manager.py:164] Precompile worker0 backbone --> {'num_tokens': 2048, 'num_reqs': 256}
+(EngineCore pid=19979) WARNING 12-14 06:10:53 [ragged_gather_reduce_tuned_params.py:163] No tuned params found for ragged_gather_reduce with ke0y: TuningKey(input_size=16384, hidden_size=2048, reduce_group_size=8, dtype='bfloat16'), falling back to default heuristic.
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:220] Compilation of worker0 backbone --> {'num_tokens': 2048, 'num_reqs': 256} finished in 0.52 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:267] Warm-up call pass finished in 0.51 [secs] over 8 tasks.
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 8} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 8} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 16} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 32} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:58 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 64} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 128} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 8, 'next_tokens_size': 256} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 16} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 8} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 16} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 32} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 64} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 128} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 16, 'next_tokens_size': 256} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 32} finished in 0.06 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 8} finished in 0.06 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 16} finished in 0.06 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 32} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 64} finished in 0.06 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 128} finished in 0.06 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 32, 'next_tokens_size': 256} finished in 0.06 [secs].
+(EngineCore pid=19979) INFO 12-14 06:10:59 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 64} finished in 0.08 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 8} finished in 0.09 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 16} finished in 0.08 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 32} finished in 0.08 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 64} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 128} finished in 0.08 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 64, 'next_tokens_size': 256} finished in 0.08 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 128} finished in 0.10 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 8} finished in 0.10 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 16} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 32} finished in 0.10 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:00 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 64} finished in 0.10 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 128} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 128, 'next_tokens_size': 256} finished in 0.10 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 256} finished in 0.11 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 8} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 16} finished in 0.14 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 32} finished in 0.18 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 64} finished in 0.11 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 128} finished in 0.11 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 256, 'next_tokens_size': 256} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:01 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 512}
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 512} finished in 0.13 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 8} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 16} finished in 0.14 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 32} finished in 0.16 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 64} finished in 0.27 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 128} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:02 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 512, 'next_tokens_size': 256} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 1024}
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 1024} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 8} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 16} finished in 0.13 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 32} finished in 0.16 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 64} finished in 0.27 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:03 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 128} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 1024, 'next_tokens_size': 256} finished in 0.11 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 2048}
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 2048} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 8} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 16} finished in 0.13 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 32} finished in 0.16 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 64} finished in 0.26 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:04 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 128} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of _substitute_placeholder_token_fn --> {'num_tokens': 2048, 'next_tokens_size': 256} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:267] Warm-up call pass finished in 0.03 [secs] over 63 tasks.
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:1070] Compiling select_from_array with different input shapes.
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:1026] Compiling select_from_array for worker0 select all logits.
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 16, 'index_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 16, 'index_size': 8} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 16, 'index_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 16, 'index_size': 16} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 32, 'index_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 32, 'index_size': 8} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 32, 'index_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 32, 'index_size': 16} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 32, 'index_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 32, 'index_size': 32} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 64, 'index_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 64, 'index_size': 8} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 64, 'index_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 64, 'index_size': 16} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 64, 'index_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 64, 'index_size': 32} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 64, 'index_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 64, 'index_size': 64} finished in 0.09 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 8} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 16} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 32} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:05 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 64} finished in 0.10 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 128, 'index_size': 128} finished in 0.10 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 8} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 16} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 32} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 64} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 128} finished in 0.11 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 256, 'index_size': 256} finished in 0.12 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 8} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 16} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 32} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 64} finished in 0.14 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:06 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 128} finished in 0.14 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 512, 'index_size': 256} finished in 0.14 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 8} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 16} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 32} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 64} finished in 0.21 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 128} finished in 0.21 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:07 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 1024, 'index_size': 256} finished in 0.21 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 8} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 16} finished in 0.04 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 32} finished in 0.05 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 64} finished in 0.34 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 128} finished in 0.33 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:08 [compilation_manager.py:164] Precompile select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:09 [compilation_manager.py:220] Compilation of select_from_array [worker0 select all logits] --> {'array_size': 2048, 'index_size': 256} finished in 0.34 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:09 [compilation_manager.py:1091] Compiling compute_logits with different input shapes.
+(EngineCore pid=19979) INFO 12-14 06:11:09 [compilation_manager.py:164] Precompile worker0 compute_logits --> {'num_reqs': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:09 [compilation_manager.py:220] Compilation of worker0 compute_logits --> {'num_reqs': 8} finished in 0.25 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:09 [compilation_manager.py:164] Precompile worker0 compute_logits --> {'num_reqs': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:09 [compilation_manager.py:220] Compilation of worker0 compute_logits --> {'num_reqs': 16} finished in 0.27 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:09 [compilation_manager.py:164] Precompile worker0 compute_logits --> {'num_reqs': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:10 [compilation_manager.py:220] Compilation of worker0 compute_logits --> {'num_reqs': 32} finished in 0.31 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:10 [compilation_manager.py:164] Precompile worker0 compute_logits --> {'num_reqs': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:10 [compilation_manager.py:220] Compilation of worker0 compute_logits --> {'num_reqs': 64} finished in 0.39 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:10 [compilation_manager.py:164] Precompile worker0 compute_logits --> {'num_reqs': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:220] Compilation of worker0 compute_logits --> {'num_reqs': 128} finished in 0.47 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:164] Precompile worker0 compute_logits --> {'num_reqs': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:220] Compilation of worker0 compute_logits --> {'num_reqs': 256} finished in 0.58 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:2138] Compiling structured_decoding with different input shapes.
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:164] Precompile structured_decode --> {'num_reqs': 8}
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:220] Compilation of structured_decode --> {'num_reqs': 8} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:164] Precompile structured_decode --> {'num_reqs': 16}
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:220] Compilation of structured_decode --> {'num_reqs': 16} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:164] Precompile structured_decode --> {'num_reqs': 32}
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:220] Compilation of structured_decode --> {'num_reqs': 32} finished in 0.00 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:11 [compilation_manager.py:164] Precompile structured_decode --> {'num_reqs': 64}
+(EngineCore pid=19979) INFO 12-14 06:11:12 [compilation_manager.py:220] Compilation of structured_decode --> {'num_reqs': 64} finished in 0.17 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:12 [compilation_manager.py:164] Precompile structured_decode --> {'num_reqs': 128}
+(EngineCore pid=19979) INFO 12-14 06:11:12 [compilation_manager.py:220] Compilation of structured_decode --> {'num_reqs': 128} finished in 0.18 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:12 [compilation_manager.py:164] Precompile structured_decode --> {'num_reqs': 256}
+(EngineCore pid=19979) INFO 12-14 06:11:12 [compilation_manager.py:220] Compilation of structured_decode --> {'num_reqs': 256} finished in 0.40 [secs].
+(EngineCore pid=19979) INFO 12-14 06:11:12 [compilation_manager.py:267] Warm-up call pass finished in 0.01 [secs] over 6 tasks.
+(EngineCore pid=19979) INFO 12-14 06:11:12 [core.py:445] init engine (profile, create kv cache, warmup model) took 56.93 s (compilation: 44.51 s)
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 1511.95it/s]
+(EngineCore pid=19979) WARNING 12-14 06:11:14 [vllm.py:1936] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=19979) INFO 12-14 06:11:14 [kernel.py:601] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'], rotary_embedding=['native'], rotary_embedding_query_only=['native'])
+(EngineCore pid=19979) INFO 12-14 06:11:14 [tpu_platform.py:345] Initialized sharding configuration: ShardingConfigManager(total_devices=4, sharding_strategy=ShardingStrategy(tensor_parallelism=4, expert_parallelism=1, sequence_parallelism=1, data_parallelism=1, attention_data_parallelism=1, attention_data_expert_parallelism=1, decode_context_parallelism=1, prefill_context_parallelism=1), mm_encoder_tp_mode=weights, device_indexes=None)
+(EngineCore pid=19979) INFO 12-14 06:11:14 [tpu_platform.py:503] Force using UniProcExecutor for JAX on single host without pipeline parallelism.
+(EngineCore pid=19979) INFO 12-14 06:11:14 [tpu_platform.py:184] Disabled vLLM UniProc EngineCore startup thread cap (vllm#58946) on TPU.
+(APIServer pid=19703) INFO 12-14 06:11:14 [wrapper.py:794] Torch profiler enabled. AsyncLLM CPU traces will be collected under /home/ishapatil/cs5470-ep/traces/tpu/C3-profile-qwen3-30b-a3b-4tpu/_profiler
+(APIServer pid=19703) INFO 12-14 06:11:14 [wrapper.py:248] Torch profiling enabled. Traces will be saved to: /home/ishapatil/cs5470-ep/traces/tpu/C3-profile-qwen3-30b-a3b-4tpu/_profiler
+(EngineCore pid=19979) INFO 12-14 06:11:14 [compilation.py:446] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=19703) INFO 12-14 06:11:14 [entry.py:135] Supported tasks: ['generate']
+(APIServer pid=19703) WARNING 12-14 06:11:14 [api_router.py:63] Profiler with mode 'torch' is enabled in the API server. This should ONLY be used for local development!
+(APIServer pid=19703) INFO 12-14 06:11:14 [factories.py:109] Scale-out endpoints are disabled. Restart vllm serve with --enable-scale-out to enable them.
+(APIServer pid=19703) INFO 12-14 06:11:15 [hf.py:762] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=19703) INFO 12-14 06:11:15 [entry.py:139] Starting vLLM server on http://0.0.0.0:8000
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:189] Available routes are:
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /docs, Methods: GET, HEAD
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /load, Methods: GET
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /version, Methods: GET
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /kv_event_sources, Methods: GET
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /health, Methods: GET
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /health_generate, Methods: GET
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /metrics, Methods: GET
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /start_profile, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /stop_profile, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /tokenize, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /detokenize, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/models, Methods: GET
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/systemone, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/decisions, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /ping, Methods: GET
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /ping, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /invocations, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/responses, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/completions, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/messages, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /generative_scoring, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/chat/completions/render, Methods: POST (disabled)
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/messages/render, Methods: POST (disabled)
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/completions/render, Methods: POST (disabled)
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/responses/render, Methods: POST (disabled)
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/chat/completions/derender, Methods: POST (disabled)
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /v1/completions/derender, Methods: POST (disabled)
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /inference/v1/generate, Methods: POST (disabled)
+(APIServer pid=19703) INFO 12-14 06:11:15 [launcher.py:199] Route: /inference/v1/abort_requests, Methods: POST (disabled)
+INFO:     Started server process [19703]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:59176 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37966 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37978 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37978 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37978 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37988 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37996 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38008 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38010 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38026 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38032 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38058 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38048 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38056 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38074 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38092 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38108 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38078 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38110 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38122 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37978 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37988 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=19703) INFO 12-14 06:11:35 [loggers.py:347] Engine 000: Avg prompt throughput: 819.2 tokens/s, Avg generation throughput: 1.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 16 reqs, TPU KV cache usage: 0.0%
+INFO:     127.0.0.1:59100 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=19703) INFO 12-14 06:11:44 [api_router.py:42] Starting profiler...
+/home/ishapatil/vllm-env/lib/python3.12/site-packages/torch/profiler/profiler.py:272: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+WARNING:2026-12-14 06:11:44 19703:24054 init.cpp:119] function cbapi.getCuptiStatus() failed with error CUPTI_ERROR_UNKNOWN (999)
+WARNING:2026-12-14 06:11:44 19703:24054 init.cpp:120] CUPTI initialization failed - CUDA profiler activities will be missing
+INFO:2026-12-14 06:11:44 19703:24054 init.cpp:122] If you see CUPTI_ERROR_INSUFFICIENT_PRIVILEGES, refer to https://developer.nvidia.com/nvidia-development-tools-solutions-err-nvgpuctrperm-cupti
+ERROR: External init callback must run in same thread as registerClient (1518323264 != -825088192)
+USDT:2026-12-14 06:11:44 19703:24054 ActivityProfilerController.cpp:415] profiler_start
+(APIServer pid=19703) INFO 12-14 06:11:44 [api_router.py:47] Profiler started.
+INFO:     127.0.0.1:59106 - "POST /start_profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59106 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59106 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59106 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59120 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59136 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59144 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59170 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59152 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59160 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59200 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59180 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59192 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59206 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59212 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59248 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59226 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59232 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59250 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59106 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59120 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=19703) INFO 12-14 06:11:45 [api_router.py:53] Stopping profiler...
+USDT:2026-12-14 06:11:45 19703:24054 ActivityProfilerController.cpp:455] profiler_stop
+ERROR:2026-12-14 06:11:45 19703:24054 DeviceProperties.cpp:50] gpuGetDeviceCount failed with code 35
+(APIServer pid=19703) INFO 12-14 06:11:45 [loggers.py:347] Engine 000: Avg prompt throughput: 815.9 tokens/s, Avg generation throughput: 1.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 16 reqs, TPU KV cache usage: 0.0%
+(APIServer pid=19703) INFO 12-14 06:11:55 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 0 reqs, TPU KV cache usage: 0.0%
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+<built-in method get of _queue.SimpleQueue object at...        40.66%        1.122s        40.66%        1.122s     140.255ms             8  
+                                threading.py(359): wait        12.50%     344.883ms        12.50%     344.883ms     344.883ms             1  
+<built-in method get of _queue.SimpleQueue object at...        12.48%     344.492ms        12.48%     344.492ms     344.492ms             1  
+                           asyncio/runners.py(118): run        10.61%     292.685ms        12.50%     344.860ms     344.860ms             1  
+<built-in method acquire of _thread.lock object at 0...        10.16%     280.318ms        10.16%     280.318ms       3.047ms            92  
+              concurrent/futures/thread.py(90): _worker         7.59%     209.576ms        62.50%        1.725s     344.926ms             5  
+<built-in method encode_batch of tokenizers.Tokenize...         0.50%      13.843ms         0.50%      13.843ms       2.769ms             5  
+      prometheus_client/exposition.py(294): sample_line         0.39%      10.836ms         1.31%      36.132ms      18.819us          1920  
+<built-in method encode_batch of tokenizers.Tokenize...         0.38%      10.487ms         0.38%      10.487ms       2.622ms             4  
+<built-in method encode_batch of tokenizers.Tokenize...         0.37%      10.339ms         0.37%      10.339ms       2.585ms             4  
+<built-in method encode_batch of tokenizers.Tokenize...         0.32%       8.842ms         0.32%       8.842ms       2.947ms             3  
+prometheus_client/exposition.py(283): generate_lates...         0.18%       4.839ms         2.23%      61.439ms      15.360ms             4  
+<built-in method match of re.Pattern object at 0x6ff...         0.15%       4.049ms         0.15%       4.049ms       0.318us         12744  
+prometheus_client/openmetrics/exposition.py(219): _e...         0.12%       3.283ms         0.19%       5.187ms       1.030us          5036  
+prometheus_client/validation.py(94): _is_valid_legac...         0.12%       3.260ms         0.24%       6.727ms       1.336us          5036  
+prometheus_client/openmetrics/exposition.py(196): es...         0.11%       2.906ms         0.37%      10.180ms       2.022us          5036  
+         prometheus_client/utils.py(9): floatToGoString         0.10%       2.874ms         0.17%       4.665ms       1.471us          3172  
+      prometheus_client/metrics.py(694): _child_samples         0.10%       2.654ms         0.24%       6.682ms      79.546us            84  
+<built-in method format of str object at 0x6ffe6fbbd...         0.10%       2.630ms         0.10%       2.630ms       0.287us          9180  
+                                threading.py(355): wait         0.10%       2.630ms         0.10%       2.672ms       2.672ms             1  
+      prometheus_client/metrics.py(278): _multi_samples         0.09%       2.412ms         0.14%       3.964ms       2.257us          1756  
+    uvicorn/protocols/http/httptools_impl.py(468): send         0.08%       2.273ms         0.25%       6.772ms      75.244us            90  
+<built-in method replace of str object at 0x6ffe6710...         0.07%       2.039ms         0.07%       2.039ms       0.129us         15860  
+              prometheus_client/metrics.py(89): collect         0.06%       1.748ms         0.60%      16.463ms      91.464us           180  
+                                <built-in function len>         0.06%       1.745ms         0.06%       1.745ms       0.105us         16612  
+<built-in method flush of _io.TextIOWrapper object a...         0.06%       1.710ms         0.06%       1.710ms      74.327us            23  
+                                  <string>(1): <lambda>         0.06%       1.577ms         0.09%       2.499ms       0.450us          5551  
+prometheus_client/openmetrics/exposition.py(173): es...         0.06%       1.577ms         0.16%       4.357ms       1.630us          2672  
+                         zmq/sugar/socket.py(638): send         0.04%       1.215ms         0.04%       1.215ms      18.135us            67  
+      prometheus_client/metrics_core.py(35): add_sample         0.04%       1.211ms         0.08%       2.262ms       1.219us          1856  
+prometheus_client/validation.py(50): _is_valid_legac...         0.04%       1.164ms         0.09%       2.525ms       0.945us          2672  
+vllm/entrypoints/serve/engine/protocol.py(44): __log...         0.04%       1.041ms         0.07%       2.014ms      11.442us           176  
+fastapi/dependencies/utils.py(598): solve_dependenci...         0.03%     956.278us         0.14%       3.968ms     107.230us            37  
+                   prometheus_client/values.py(39): get         0.03%     925.660us         0.04%       1.120ms       0.727us          1540  
+               vllm/v1/metrics/loggers.py(1152): record         0.03%     925.460us         0.08%       2.104ms     300.631us             7  
+<built-in method __new__ of type object at 0xc9f368>...         0.03%     910.910us         0.03%     910.910us       0.165us          5528  
+<built-in method append of list object at 0x6ffa4700...         0.03%     909.980us         0.03%     909.980us       0.149us          6120  
+                               <built-in function repr>         0.03%     879.209us         0.03%     879.209us       0.285us          3087  
+                     starlette/routing.py(251): matches         0.03%     874.149us         0.06%       1.571ms       1.678us           936  
+                             <built-in function sorted>         0.03%     756.759us         0.03%     756.759us       0.360us          2105  
+transformers/tokenization_utils_tokenizers.py(980): ...         0.03%     692.309us         1.65%      45.404ms       2.838ms            16  
+      prometheus_client/metrics.py(272): _multi_samples         0.03%     690.589us         0.27%       7.517ms      42.712us           176  
+                         <built-in function isinstance>         0.02%     646.890us         0.03%     798.630us       0.232us          3436  
+                           contextlib.py(481): __init__         0.02%     632.970us         0.02%     638.680us      10.138us            63  
+           starlette/responses.py(255): stream_response         0.02%     608.290us         0.15%       4.100ms     256.255us            16  
+<built-in method items of dict object at 0x6ffa46b62...         0.02%     604.279us         0.02%     604.279us       0.150us          4036  
+<built-in method find of str object at 0x6ffa44afaa6...         0.02%     553.370us         0.02%     553.370us       0.179us          3084  
+          prometheus_client/values.py(43): get_exemplar         0.02%     518.280us         0.02%     682.310us       0.497us          1372  
+       <built-in method join of str object at 0xd66828>         0.02%     499.810us         0.02%     499.810us       0.265us          1888  
+transformers/tokenization_utils_tokenizers.py(784): ...         0.02%     473.499us         0.02%     481.489us      30.093us            16  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 2.759s
+
+(APIServer pid=19703) INFO 12-14 06:11:57 [wrapper.py:98] Profiler stopped successfully.
+(APIServer pid=19703) INFO 12-14 06:13:32 [api_router.py:55] Profiler stopped.
+INFO:     127.0.0.1:59136 - "POST /stop_profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49332 - "POST /tokenize HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49346 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49346 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49346 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49350 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49352 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49364 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49396 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49380 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49388 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49412 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49440 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49444 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49446 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49426 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49466 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49472 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49492 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49476 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49456 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49502 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49514 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49532 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49516 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49522 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49540 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49546 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49554 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49556 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49578 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49564 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49594 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49616 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49604 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49626 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49622 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49650 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49634 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49636 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49676 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49658 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49662 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49678 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49688 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49702 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49718 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49752 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49734 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49762 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49750 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49774 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49782 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49798 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49826 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49834 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49836 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49858 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49880 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49846 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49884 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49874 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49908 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49896 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49890 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49918 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49920 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49346 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49350 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=19703) INFO 12-14 06:16:35 [loggers.py:347] Engine 000: Avg prompt throughput: 51.2 tokens/s, Avg generation throughput: 89.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 64 reqs, TPU KV cache usage: 0.0%
+INFO:     127.0.0.1:38052 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=19703) INFO 12-14 06:16:43 [api_router.py:42] Starting profiler...
+USDT:2026-12-14 06:16:43 19703:24054 ActivityProfilerController.cpp:415] profiler_start
+(APIServer pid=19703) INFO 12-14 06:16:43 [api_router.py:47] Profiler started.
+INFO:     127.0.0.1:38056 - "POST /start_profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38056 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38056 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38056 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38058 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38072 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38074 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38082 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38084 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38080 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38092 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38102 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38088 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38106 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38140 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38120 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38132 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38150 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38164 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38170 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38184 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38202 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38192 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38196 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38208 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38220 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38228 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38244 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38268 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38250 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38256 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38272 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38284 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38294 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38306 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38328 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38310 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38316 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38326 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38330 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38332 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38348 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38352 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38368 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38354 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38356 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38374 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38386 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38398 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38408 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38420 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38442 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38428 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38436 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38460 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38454 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38470 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38496 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38500 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38482 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38456 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38502 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38512 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38520 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38522 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38536 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38544 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38056 - "GET /metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38058 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=19703) INFO 12-14 06:16:44 [api_router.py:53] Stopping profiler...
+USDT:2026-12-14 06:16:45 19703:24054 ActivityProfilerController.cpp:455] profiler_stop
+(APIServer pid=19703) INFO 12-14 06:16:45 [loggers.py:347] Engine 000: Avg prompt throughput: 50.9 tokens/s, Avg generation throughput: 89.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 64 reqs, TPU KV cache usage: 0.0%
+(APIServer pid=19703) INFO 12-14 06:16:55 [loggers.py:347] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 0 reqs, TPU KV cache usage: 0.0%
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+<built-in method get of _queue.SimpleQueue object at...        32.64%        1.470s        32.64%        1.470s     294.000ms             5  
+                                threading.py(359): wait        11.11%     500.413ms        11.11%     500.413ms     500.413ms             1  
+<built-in method get of _queue.SimpleQueue object at...        11.10%     500.057ms        11.10%     500.057ms     500.057ms             1  
+<built-in method acquire of _thread.lock object at 0...         9.70%     436.902ms         9.70%     436.902ms       1.115ms           392  
+                              selectors.py(415): select         9.42%     424.399ms         9.42%     424.399ms     424.399ms             1  
+              concurrent/futures/thread.py(90): _worker         9.09%     409.530ms        55.56%        2.502s     500.441ms             5  
+                           asyncio/runners.py(118): run         6.18%     278.376ms        11.11%     500.398ms     500.398ms             1  
+<built-in method poll of select.poll object at 0x6ff...         1.68%      75.792ms         1.68%      75.792ms      75.792ms             1  
+<built-in method encode_batch of tokenizers.Tokenize...         0.64%      28.762ms         0.64%      28.762ms       1.798ms            16  
+<built-in method encode_batch of tokenizers.Tokenize...         0.63%      28.331ms         0.63%      28.331ms       1.574ms            18  
+<built-in method encode_batch of tokenizers.Tokenize...         0.60%      27.228ms         0.60%      27.228ms       1.702ms            16  
+<built-in method encode_batch of tokenizers.Tokenize...         0.60%      27.029ms         0.60%      27.029ms       1.931ms            14  
+    uvicorn/protocols/http/httptools_impl.py(468): send         0.41%      18.364ms         0.69%      31.265ms      26.999us          1158  
+      prometheus_client/exposition.py(294): sample_line         0.24%      10.918ms         0.80%      35.880ms      18.121us          1980  
+vllm/v1/engine/output_processor.py(764): process_out...         0.14%       6.410ms         0.82%      36.857ms       1.474ms            25  
+vllm/entrypoints/openai/completion/serving.py(428): ...         0.14%       6.281ms         0.26%      11.878ms      13.316us           892  
+                             copy.py(247): _reconstruct         0.12%       5.464ms         0.18%       7.895ms       7.635us          1034  
+prometheus_client/exposition.py(283): generate_lates...         0.11%       5.001ms         1.35%      60.996ms      15.249ms             4  
+               vllm/v1/metrics/loggers.py(1152): record         0.11%       4.973ms         0.25%      11.280ms     417.793us            27  
+<built-in method flush of _io.TextIOWrapper object a...         0.11%       4.842ms         0.11%       4.842ms      68.193us            71  
+           starlette/responses.py(255): stream_response         0.10%       4.606ms         0.98%      44.179ms      49.528us           892  
+                         zmq/sugar/socket.py(638): send         0.09%       4.165ms         0.09%       4.165ms      21.358us           195  
+<built-in method match of re.Pattern object at 0x6ff...         0.09%       4.012ms         0.09%       4.012ms       0.308us         13044  
+vllm/v1/engine/output_processor.py(455): _new_reques...         0.08%       3.812ms         0.35%      15.889ms      17.733us           896  
+prometheus_client/validation.py(94): _is_valid_legac...         0.07%       3.285ms         0.15%       6.712ms       1.302us          5156  
+prometheus_client/openmetrics/exposition.py(219): _e...         0.07%       3.218ms         0.11%       5.033ms       0.976us          5156  
+                                      copy.py(61): copy         0.07%       3.213ms         0.29%      13.175ms      11.956us          1102  
+vllm/entrypoints/serve/engine/protocol.py(44): __log...         0.07%       3.136ms         0.14%       6.416ms       9.114us           704  
+fastapi/dependencies/utils.py(598): solve_dependenci...         0.07%       3.041ms         0.28%      12.388ms      93.146us           133  
+prometheus_client/openmetrics/exposition.py(196): es...         0.06%       2.901ms         0.22%      10.083ms       1.956us          5156  
+                         <built-in function isinstance>         0.06%       2.841ms         0.07%       3.350ms       0.172us         19492  
+         prometheus_client/utils.py(9): floatToGoString         0.06%       2.822ms         0.10%       4.576ms       1.411us          3244  
+                                <built-in function len>         0.06%       2.667ms         0.06%       2.667ms       0.097us         27550  
+      prometheus_client/metrics.py(694): _child_samples         0.06%       2.650ms         0.15%       6.540ms      74.317us            88  
+<built-in method format of str object at 0x6ffe6fbbd...         0.06%       2.646ms         0.06%       2.646ms       0.281us          9420  
+      prometheus_client/metrics.py(278): _multi_samples         0.06%       2.558ms         0.09%       4.238ms       2.334us          1816  
+                     starlette/routing.py(251): matches         0.05%       2.459ms         0.11%       4.958ms       1.445us          3432  
+             prometheus_client/metrics.py(667): observe         0.05%       2.390ms         0.12%       5.419ms       2.783us          1947  
+<built-in method get of dict object at 0x7000ce1b964...         0.05%       2.325ms         0.05%       2.325ms       0.151us         15421  
+                                threading.py(355): wait         0.05%       2.235ms         0.05%       2.252ms       2.252ms             1  
+<built-in method step of tokenizers.decoders.DecodeS...         0.05%       2.184ms         0.05%       2.184ms       2.438us           896  
+transformers/tokenization_utils_tokenizers.py(980): ...         0.05%       2.145ms         2.58%     116.056ms       1.813ms            64  
+                   prometheus_client/values.py(27): inc         0.05%       2.095ms         0.06%       2.599ms       0.572us          4541  
+vllm/v1/engine/output_processor.py(511): _new_comple...         0.04%       1.964ms         0.07%       2.946ms       3.288us           896  
+<built-in method replace of str object at 0x6ffe6710...         0.04%       1.945ms         0.04%       1.945ms       0.120us         16220  
+              prometheus_client/metrics.py(89): collect         0.04%       1.787ms         0.36%      16.428ms      91.265us           180  
+vllm/v1/engine/output_processor.py(378): make_reques...         0.04%       1.699ms         0.46%      20.534ms      22.917us           896  
+prometheus_fastapi_instrumentator/middleware.py(155)...         0.04%       1.683ms         0.79%      35.575ms      30.721us          1158  
+                       fastapi/routing.py(998): matches         0.04%       1.631ms         0.13%       5.801ms       2.014us          2880  
+prometheus_client/openmetrics/exposition.py(173): es...         0.04%       1.594ms         0.09%       4.255ms       1.557us          2732  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 4.504s
+
+(APIServer pid=19703) INFO 12-14 06:17:34 [api_router.py:55] Profiler stopped.
+INFO:     127.0.0.1:38072 - "POST /stop_profile HTTP/1.1" 200 OK
+(APIServer pid=19703) INFO 12-14 06:18:10 [launcher.py:263] [shutdown] API server: shutdown triggered
+(APIServer pid=19703) INFO 12-14 06:18:10 [launcher.py:276] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(APIServer pid=19703) INFO 12-14 06:18:10 [core_client.py:832] [shutdown] MPClient: start timeout=0s
+(APIServer pid=19703) INFO 12-14 06:18:10 [core_client.py:834] [shutdown] MPClient: stopping engine manager
+(APIServer pid=19703) INFO 12-14 06:18:10 [utils.py:741] [shutdown] Process manager: send sigterm to process EngineCore
+(APIServer pid=19703) WARNING 12-14 06:18:10 [utils.py:761] [shutdown] Process manager: force killing remaining processes count=1
+(APIServer pid=19703) WARNING 12-14 06:18:10 [utils.py:766] [shutdown] Process manager: force killing remaining process EngineCore pid 19979
+(EngineCore pid=19979) INFO 12-14 06:18:10 [core.py:1749] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=19979) INFO 12-14 06:18:10 [core.py:1962] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=19979) INFO 12-14 06:18:10 [core.py:1993] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=19979) INFO 12-14 06:18:10 [core.py:1797] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=19703) INFO 12-14 06:18:11 [core_client.py:836] [shutdown] MPClient: engine manager stopped
+(APIServer pid=19703) INFO 12-14 06:18:11 [core_client.py:837] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=19703) INFO 12-14 06:18:11 [core_client.py:839] [shutdown] MPClient: complete
+(APIServer pid=19703) INFO 12-14 06:18:11 [launcher.py:285] [shutdown] API server: engine client stopped
+(APIServer pid=19703) INFO 12-14 06:18:11 [launcher.py:288] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=19703) INFO 12-14 06:18:11 [launcher.py:311] [shutdown] API server: shutting down FastAPI HTTP server
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+/home/ishapatil/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
