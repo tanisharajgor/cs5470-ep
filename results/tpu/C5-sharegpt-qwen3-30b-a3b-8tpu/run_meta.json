@@ -1,0 +1,138 @@
+{
+  "args": {
+    "config": "C5",
+    "platform": "tpu",
+    "devices": 8,
+    "model": "Qwen/Qwen3-30B-A3B",
+    "workload": "sharegpt",
+    "dataset_path": "/home/ishapatil/data/ShareGPT_V3_unfiltered_cleaned_split.json",
+    "concurrency": [
+      256,
+      128,
+      64,
+      32,
+      16,
+      8,
+      4,
+      2,
+      1
+    ],
+    "num_prompts": 500,
+    "reps": 1,
+    "name": null,
+    "port": 8000,
+    "startup_timeout": 3600,
+    "skip_existing": true,
+    "no_warmup": false,
+    "extra_server_args": "",
+    "server_env": {
+      "ALLOW_MULTIPLE_LIBTPU_LOAD": "true"
+    },
+    "c4_layout": null,
+    "profile": null,
+    "profile_prompts": null,
+    "dry_run": false
+  },
+  "server_cmd": [
+    "vllm",
+    "serve",
+    "Qwen/Qwen3-30B-A3B",
+    "--max-model-len",
+    "4096",
+    "--max-num-seqs",
+    "256",
+    "--no-enable-prefix-caching",
+    "--generation-config",
+    "vllm",
+    "--tensor-parallel-size",
+    "4",
+    "--enable-expert-parallel",
+    "--port",
+    "8100"
+  ],
+  "server_env": {
+    "TPU_CHIPS_PER_PROCESS_BOUNDS": "2,2,1",
+    "TPU_PROCESS_BOUNDS": "1,1,1",
+    "TPU_VISIBLE_CHIPS": "0,1,2,3",
+    "TPU_PROCESS_PORT": "8476",
+    "ALLOW_MULTIPLE_LIBTPU_LOAD": "true"
+  },
+  "hostname": "ip223-v6e-8-scan",
+  "vllm": null,
+  "torch": null,
+  "cuda": null,
+  "nccl": null,
+  "jax": null,
+  "devices": null,
+  "reconstructed": true,
+  "reconstruction_note": "Original metadata was unavailable after VM deletion. Arguments and server commands reconstructed from benchmark results, documented run commands, and run_workload.py. Exact runtime versions and device identifiers could not be recovered. Dataset paths, hostname and default arguments are based on the documented VM setup.",
+  "server_cmds": {
+    "server": {
+      "node": "ip223-v6e-8-scan",
+      "cmd": [
+        "vllm",
+        "serve",
+        "Qwen/Qwen3-30B-A3B",
+        "--max-model-len",
+        "4096",
+        "--max-num-seqs",
+        "256",
+        "--no-enable-prefix-caching",
+        "--generation-config",
+        "vllm",
+        "--tensor-parallel-size",
+        "4",
+        "--enable-expert-parallel",
+        "--port",
+        "8100"
+      ],
+      "env": {
+        "TPU_CHIPS_PER_PROCESS_BOUNDS": "2,2,1",
+        "TPU_PROCESS_BOUNDS": "1,1,1",
+        "TPU_VISIBLE_CHIPS": "0,1,2,3",
+        "TPU_PROCESS_PORT": "8476",
+        "ALLOW_MULTIPLE_LIBTPU_LOAD": "true"
+      }
+    },
+    "server_replica1": {
+      "node": "ip223-v6e-8-scan",
+      "cmd": [
+        "vllm",
+        "serve",
+        "Qwen/Qwen3-30B-A3B",
+        "--max-model-len",
+        "4096",
+        "--max-num-seqs",
+        "256",
+        "--no-enable-prefix-caching",
+        "--generation-config",
+        "vllm",
+        "--tensor-parallel-size",
+        "4",
+        "--enable-expert-parallel",
+        "--port",
+        "8101"
+      ],
+      "env": {
+        "TPU_CHIPS_PER_PROCESS_BOUNDS": "2,2,1",
+        "TPU_PROCESS_BOUNDS": "1,1,1",
+        "TPU_VISIBLE_CHIPS": "4,5,6,7",
+        "TPU_PROCESS_PORT": "8477",
+        "ALLOW_MULTIPLE_LIBTPU_LOAD": "true"
+      }
+    },
+    "proxy": {
+      "node": "ip223-v6e-8-scan",
+      "cmd": [
+        "/home/ishapatil/vllm-env/bin/python",
+        "/home/ishapatil/cs5470-ep/scripts/lb_proxy.py",
+        "--port",
+        "8000",
+        "--upstream",
+        "http://localhost:8100",
+        "http://localhost:8101"
+      ],
+      "env": {}
+    }
+  }
+}
