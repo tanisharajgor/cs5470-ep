@@ -1,0 +1,5 @@
+variant,gpus,comm_ms,overlap_ms,comm_overlap_pct,gemm_overlap_pct
+ag_rs,8,399.320536,0.0,0.0,0.0
+selective,8,617.223553,0.0,0.0,0.0
+split_overlap,8,690.8823689999999,192.867885,27.91616831663568,9.230561215841362
+split_serial,8,871.623029,0.0,0.0,0.0
