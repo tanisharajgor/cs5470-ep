@@ -1,6 +1,6 @@
 # GPU profiling with Nsight Systems (Perlmutter)
 
-**Status (2026-12-03): built and unit-tested (runner plan, analysis on a synthetic nsys SQLite, CCL-Bench nsys metrics), not yet run on Perlmutter.** The first real run is also the validation: do the checks in [step 3](#3-check-the-capture) before trusting any number.
+**Status: run on Perlmutter.** Profiles for C1–C3 (`results/gpu/*-nsys`, `*-optimized-profile`) and for C4/C5 with all eight GPUs traced (`*-full-profile-*`); breakdowns in `figures/nsys-*`. Do the checks in [step 3](#3-check-the-capture) on any new capture before trusting its numbers.
 
 The sweeps show *what* each layout achieves (the Pareto curves). Profiles show *why*: how much GPU time goes to the expert all-to-all (dispatch/combine), TP all-reduce, the MoE kernels and attention, and whether some GPUs wait on others. This is the "breakdown" half of the proposal. Profiling slows the server down, so its windows are short and kept apart from the sweep results.
 

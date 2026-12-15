@@ -40,9 +40,9 @@ server flags, run command, result folder, status, and CCL-Bench export/plots.
 | C3 | EP=4, TP attention | [gpu/c3.md](docs/gpu/c3.md) | 9/9 points | [tpu/c3.md](docs/tpu/c3.md) |
 | C4 | EP=8 (GPU: 2 nodes, TP4 × DP2; TPU: one v6e-8) | [gpu/c4.md](docs/gpu/c4.md) | 6/6 points, c8–256 (NCCL over libfabric; TCP-socket run kept as `C4-socket`) | [tpu/c4.md](docs/tpu/c4.md) |
 | C5 | Two C3 replicas + proxy | [gpu/c5.md](docs/gpu/c5.md) | 6/6 points, c8–256 | [tpu/c5.md](docs/tpu/c5.md) |
-| C6 | GPU: best of C4/C5 + other all-to-all backend or `--enable-dbo`; TPU: C3 + fused EP MoE kernel | after C4/C5 | not started | [tpu/c6.md](docs/tpu/c6.md) |
+| C6 | GPU: C5 + naive all-to-all backend (`--extra-server-args="--all2all-backend naive"`); TPU: C3 + fused EP MoE kernel | run C4/C5 with `--name C6-...` | 9/9 points, naive backend (`C6-sharegpt-qwen3-30b-a3b-8gpu-naive`); DeepEP tested separately on C2 | [tpu/c6.md](docs/tpu/c6.md) |
 
-TPU runbooks document the ShareGPT and TraceLab launches, including TPU-specific C2 sharding and C5 libtpu overrides. Check committed result JSONs and `run_meta.json` for actual sweep coverage; the documentation archive does not include results. C6 defaults to four chips in the runner; the eight-chip comparison explicitly uses `--devices 8`.
+TPU runbooks document the ShareGPT and TraceLab launches, including TPU-specific C2 sharding and C5 libtpu overrides. TPU C1–C6 baseline sweeps (ShareGPT and TraceLab, c1–c256) are committed under `results/tpu/`, plus tuned ShareGPT sweeps (token budget 8192, c16–c512, three repeats) for C3, C5 and C6 (4 and 8 chips). Check result JSONs and `run_meta.json` for exact coverage. C6 defaults to four chips in the runner; the eight-chip comparison explicitly uses `--devices 8`.
 
 Both workloads use 500 prompts per point and one repeat in the documented TPU commands. ShareGPT sweeps c256–c1; TraceLab defaults to c64–c4. Actual completed points may differ.
 
@@ -52,8 +52,8 @@ Every config can run every workload. Pick one with `--workload`. Model, server s
 
 | `--workload` | What the requests are | Input : output tokens | Mean input / output | Server, default sweep | GPU status |
 |---|---|---|---|---|---|
-| `sharegpt` (default) | Real chat: first user turn of ShareGPT conversations, output length = the first reply's length | **0.94** (decode-leaning) | 207 / 220 | `--max-model-len 4096`, c256 … c1 | C1–C5 done |
-| `tracelab` | Real coding-agent rounds (Claude Code / Codex) from TraceLab: each round's full context (up to 32k tokens) with its real output length | **65.2** (prefill-heavy) | 21,339 / 327 | `--max-model-len 32768`, c64 … c4 | C1–C3 done (c1–c256, Isha); C4/C5 not run |
+| `sharegpt` (default) | Real chat: first user turn of ShareGPT conversations, output length = the first reply's length | **0.94** (decode-leaning) | 207 / 220 | `--max-model-len 4096`, c256 … c1 | C1–C6 done |
+| `tracelab` | Real coding-agent rounds (Claude Code / Codex) from TraceLab: each round's full context (up to 32k tokens) with its real output length | **65.2** (prefill-heavy) | 21,339 / 327 | `--max-model-len 32768`, c64 … c4 | C1–C3 done (c1–c256, Isha); C4/C5 done (c4–c64) |
 | `prefill`, `decode` | Phase isolation: ShareGPT prompts with 1 output token; random 128-token prompts with 1,024 output tokens | ∞ / ≈ 0.13 | | as ShareGPT | Not run |
 
 **How they're made:**
@@ -91,7 +91,7 @@ commands. GPU dependencies remain separate in `requirements-gpu.txt`.
 
 Together they keep every config's results consistent and checked, in a format other teams can compare against. They also make the final deliverable (a CCL-Bench pull request with our rows, cards and scripts) a packaging step rather than a rewrite. The serving pipeline measures *what* each layout achieves. *Why* (how much GPU time goes to the expert all-to-all vs. MoE compute, and GPU imbalance) comes from profiler traces: `run_workload.py --profile nsys` plus `analysis/nsys_breakdown.py --ccl`, which also runs CCL-Bench's own nsys metrics ([docs/gpu/profiling.md](docs/gpu/profiling.md); TPU: [docs/tpu/profiling.md](docs/tpu/profiling.md)). Per-layer dispatch/combine time and expert-load histograms still need vLLM-level instrumentation.
 
-Serving integration supports C1–C5 (C4/C5 on GPU, 2 nodes). GPU profiling (Nsight Systems) is built and unit-tested but not yet run on Perlmutter; GPU C6 is follow-up work.
+Serving integration supports C1–C6 (C4/C5/C6 on GPU, 2 nodes). GPU Nsight Systems profiles have been run for C1–C3 and for C4/C5 with all eight GPUs traced (`results/gpu/*-nsys`, `*-profile*`; breakdowns in `figures/nsys-*`). TPU C3 prefill/decode traces are in `traces/tpu/C3-profile-qwen3-30b-a3b-4tpu/`.
 
 `results/model.json` is an explicitly labelled **demo with shortened request
 arrays**. It requires `--demo` export and is excluded from Pareto analysis.

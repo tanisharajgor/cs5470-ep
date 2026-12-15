@@ -1,6 +1,6 @@
 # TPU profiling: XLA traces per prefill/decode window
 
-**Status: written against vLLM's profiler API and the other team's v6e traces; not run on a TPU yet.**
+**Status: run once, for C3 on four chips (prefill bs16, decode bs64); traces in `traces/tpu/C3-profile-qwen3-30b-a3b-4tpu/`. Not yet analyzed.**
 
 The sweeps ([tpu/c1.md](c1.md) … [tpu/c6.md](c6.md)) give the Pareto curves. These
 traces show *why*: how each decode/prefill step splits into the MoE kernel, the EP all-to-all,

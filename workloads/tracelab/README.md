@@ -8,7 +8,7 @@ The prefill-heavy counterpart to [ShareGPT](../sharegpt/README.md): real coding-
 | Input : output tokens | 0.94 (decode-leaning) | **65.2 (prefill-heavy)** |
 | Server `--max-model-len` | 4096 | **32768** (set automatically) |
 | Default sweep | c256 … c1 | **c64, 32, 16, 8, 4** |
-| GPU status | C1–C5 done | **C1–C3 done** (c1–c256, Isha, 2026-12-02/03); C4, C5 not run |
+| GPU status | C1–C5 done | **C1–C3 done** (c1–c256, Isha, 2026-12-02/03); C4, C5 done (c4–c64) |
 
 ## 1. Source
 | Field | Value |
